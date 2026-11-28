@@ -89,6 +89,11 @@
   ],
   "projects": [
     {
+      "name": "Vacancy scout (learning project, November 2026)",
+      "description": "n8n workflow running locally in Docker: reads the Habr Career RSS feed, drops non-AI titles with a regular expression, skips vacancies it has already seen, and calls the DeepSeek API to extract structured JSON for each one (AI role, level, skills, remote work, 0-100 match score, missing skills, reason). Matches above the threshold are sent to Telegram every morning.",
+      "result": "On one run: 49 vacancies in the feed, 23 after the title filter, 4 matches with a score of 30 or more; under one cent per run by my estimate."
+    },
+    {
       "name": "Price list import",
       "description": "Transforms an Excel price list into categories, services and prices with matched IDs. Demo rebuild: github.com/MrSSStrange/price-list-importer",
       "result": "Approximately 2 hours reduced to 10–15 minutes."
@@ -145,7 +150,10 @@
   "additional_skills": [
     "Python",
     "Excel automation",
-    "Word document processing"
+    "Word document processing",
+    "n8n",
+    "Docker (basic)",
+    "LLM API with structured JSON output"
   ],
   "ai_tools": [
     "Claude",
