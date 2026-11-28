@@ -34,7 +34,7 @@ aiStack.querySelectorAll('.ai-tool').forEach(card=>{
 if(window.gsap&&window.ScrollTrigger){
  gsap.registerPlugin(ScrollTrigger);
  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
-  gsap.from('#ai-stack-title,.ai-stack-intro',{y:40,opacity:0,duration:.9,stagger:.12,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:aiStack,start:'top 85%'}});
+  gsap.from('.ai-stack-intro',{y:40,opacity:0,duration:.9,stagger:.12,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:aiStack,start:'top 85%'}});
   gsap.from('.ai-practice-card',{y:40,opacity:0,duration:.8,stagger:.12,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:'.ai-practice',start:'top 88%'}});
   gsap.from(aiCells,{y:48,opacity:0,scale:.94,duration:.85,stagger:.1,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:aiGrid,start:'top 92%'}});
  });

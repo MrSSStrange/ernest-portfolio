@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parent
 PROFILE = ROOT / 'src/profile.json'
 CERTIFICATES = ROOT / 'src/certificates.json'
 OUT = ROOT / 'output/pdf/Ernest-Muzafarov-CV.pdf'
-GREEN = colors.HexColor('#245e3b')
+GREEN = colors.HexColor('#161616')
 INK = colors.HexColor('#171c19')
-GRAY = colors.HexColor('#5c675e')
+GRAY = colors.HexColor('#5f5f5f')
 
 
 def clean(value):
@@ -53,10 +53,10 @@ def build_cv():
 
     story += [p(profile['name'], 'name'), p(profile['headline'], 'headline')]
     contacts = profile['contacts']
-    links = [f'<link href="mailto:{esc(contacts["email"])}" color="#245e3b">{esc(contacts["email"])}</link>']
+    links = [f'<link href="mailto:{esc(contacts["email"])}" color="#161616">{esc(contacts["email"])}</link>']
     for key, label in [('telegram', 'Telegram'), ('github', 'GitHub'), ('linkedin', 'LinkedIn')]:
         if contacts.get(key):
-            links.append(f'<link href="{esc(contacts[key])}" color="#245e3b">{label}</link>')
+            links.append(f'<link href="{esc(contacts[key])}" color="#161616">{label}</link>')
     story.append(Paragraph(' &nbsp; | &nbsp; '.join(links), styles['contacts']))
     section('Profile')
     story.append(p(profile['summary']))
@@ -86,14 +86,14 @@ def build_cv():
         story.append(p(language))
     section('Certificates')
     for certificate in certificates:
-        title = f'<link href="{esc(certificate["verify"])}" color="#245e3b">{esc(certificate["title"])}</link>'
+        title = f'<link href="{esc(certificate["verify"])}" color="#161616">{esc(certificate["title"])}</link>'
         detail = certificate['instructor'] + ' | ' + certificate['date'] + ' | ' + str(certificate['hours']) + ' hours'
         story.append(KeepTogether([Paragraph(title, styles['body']), p(detail, 'meta')]))
 
     def footer(canvas, doc):
         canvas.saveState()
         width, height = A4
-        canvas.setStrokeColor(colors.HexColor('#ccd6cb'))
+        canvas.setStrokeColor(colors.HexColor('#d0d0d0'))
         canvas.setLineWidth(.6)
         canvas.line(43, 35, width - 43, 35)
         canvas.setFillColor(GRAY)

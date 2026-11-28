@@ -96,7 +96,7 @@ timeline = '<div class="tlv">' + ''.join(f'<article class="it{" cur" if n == 0 e
 page = re.sub(r'<div class="tlv">.*?</article></div>', lambda _: timeline, page, count=1, flags=re.S)
 page = page.replace('KNRTU-KAI, Kazan.</p>', 'KNRTU-KAI, Kazan, 2024.</p>')
 page = page.replace('<a class="pill" href="#cv-dialog" data-open-cv>View CV ↗</a>', '<a class="pill" href="#cv-dialog" data-open-cv>View CV ↗</a><a class="pill" href="Ernest-Muzafarov-CV.pdf" data-download-cv download="Ernest-Muzafarov-CV.pdf">Download CV ↓</a>')
-page = page.replace('</style>', (SRC / 'enhancements.css').read_text() + '\n' + (SRC / 'ai-toolkit.css').read_text() + '\n</style>', 1)
+page = page.replace('</style>', (SRC / 'enhancements.css').read_text() + '\n' + (SRC / 'ai-toolkit.css').read_text() + '\n' + (SRC / 'theme.css').read_text() + '\n</style>', 1)
 page = page.replace('<script>\n__APP__', (SRC / 'dialogs.html').read_text().replace('__CV_CONTENT__', ''.join(cv)) + '\n<script>\n__APP__')
 
 app = (SRC / 'app.js').read_text()
