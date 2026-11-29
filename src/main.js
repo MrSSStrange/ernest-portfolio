@@ -1,10 +1,13 @@
-/* ernestmuzafarov.tech — written from scratch, no dependencies. */
+/* ernestmuzafarov.tech — chapters, HUD, dialogs and demos. No dependencies. */
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const MOBILE = matchMedia('(max-width: 860px)');
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 document.documentElement.classList.add('js');
 
 /* ---------- decode: mono labels resolve out of digital noise ---------- */
@@ -27,51 +30,107 @@ function decode(el, dur = 650) {
   };
   requestAnimationFrame(tick);
 }
-window.decode = decode;
 
-/* ---------- reveals ---------- */
-const reveal = new IntersectionObserver(entries => entries.forEach(e => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('is-in');
-  $$('[data-decode]', e.target).forEach(n => decode(n));
-  reveal.unobserve(e.target);
-}), { rootMargin: '0px 0px -10% 0px' });
-$$('[data-reveal], .sec__head, .contact, .xl__panel').forEach(n => reveal.observe(n));
-requestAnimationFrame(() => requestAnimationFrame(() => {
-  $('.hero').classList.add('is-in');
-  $$('.hero__meta [data-decode]').forEach((n, i) => setTimeout(() => decode(n, 800), 200 + i * 120));
-}));
+/* ---------- chapters: the page scrolls, the panels stay and cross-fade ---------- */
+const chapters = $$('.ch'), panels = chapters.map(c => $('.ch__panel', c)), N = chapters.length;
+const hudLinks = $$('.hud a'), nowN = $('.now__n'), nowT = $('.now__t'), nowBar = $('.now__bar');
+const headerFor = { 1: 'work', 2: 'work', 3: 'work', 4: 'about', 5: 'skills', 6: 'learning', 7: 'contact' };
+const navLinks = $$('.bar__nav a');
+const state = window.scenes = { g: 0, idx: 0, local: 0, n: N, sub: -1 };
+const entered = new Set();
+let lastIdx = -1, ticking = false;
 
-/* ---------- header: menu + current section ---------- */
+function update() {
+  ticking = false;
+  const mid = innerHeight / 2;
+  let idx = 0, local = 0;
+  chapters.forEach((c, i) => {
+    const r = c.getBoundingClientRect();
+    if (i === 0 || r.top <= mid) { idx = i; local = clamp((mid - r.top) / r.height); }
+  });
+  state.g = idx + local; state.idx = idx; state.local = local;
+
+  chapters.forEach((c, i) => {
+    let o = 0;
+    if (i === idx) {
+      const fadeIn = i === 0 ? 1 : smooth((local - .05) / .14);
+      const fadeOut = i === N - 1 ? 1 : 1 - smooth((local - .82) / .14);
+      o = Math.min(fadeIn, fadeOut);
+    }
+    if (MOBILE.matches) { c.classList.toggle('is-on', i === idx); return; }
+    panels[i].style.opacity = o.toFixed(3);
+    panels[i].classList.toggle('is-live', o > .001);
+    c.classList.toggle('is-on', o > .3);
+  });
+
+  // stages inside a chapter (the scout has six)
+  const steps = +chapters[idx].dataset.steps || 0;
+  state.sub = steps ? Math.floor(clamp((local - .2) / .6, 0, .9999) * steps) : -1;
+  if (steps) $$('.stages li', chapters[idx]).forEach((li, i) => {
+    li.classList.toggle('is-on', i <= state.sub);
+    li.classList.toggle('is-active', i === state.sub);
+  });
+
+  if (idx !== lastIdx) {
+    lastIdx = idx;
+    hudLinks.forEach((a, i) => i === idx ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
+    navLinks.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + headerFor[idx])));
+    if (nowN) { nowN.textContent = String(idx).padStart(2, '0'); nowT.textContent = hudLinks[idx]?.querySelector('em').textContent || ''; }
+    if (!entered.has(idx)) {
+      entered.add(idx);
+      $$('[data-decode]', chapters[idx]).forEach((n, k) => setTimeout(() => decode(n), 120 + k * 90));
+      chapters[idx].dispatchEvent(new CustomEvent('chapter:enter'));
+    }
+  }
+  if (nowBar) nowBar.style.setProperty('--p', (state.g / (N - 1)).toFixed(4));
+}
+const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+addEventListener('scroll', request, { passive: true });
+addEventListener('resize', request);
+MOBILE.addEventListener?.('change', () => { panels.forEach(p => { p.style.opacity = ''; }); request(); });
+update();
+
+/* go to a chapter: land where its panel is fully shown */
+function go(i) {
+  const c = chapters[i]; if (!c) return;
+  const top = c.getBoundingClientRect().top + scrollY;
+  const y = MOBILE.matches || i === 0 ? top : top + c.offsetHeight * .42 - innerHeight / 2;
+  scrollTo({ top: Math.max(0, y), behavior: RM.matches ? 'auto' : 'smooth' });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const i = a.dataset.go != null ? +a.dataset.go : chapters.findIndex(c => '#' + c.id === a.getAttribute('href'));
+  if (i < 0) return;
+  e.preventDefault(); closeMenu(); go(i);
+  history.replaceState(null, '', a.getAttribute('href'));
+});
+// keyboard users: tabbing into a hidden chapter brings it on screen
+document.addEventListener('focusin', e => {
+  const c = e.target.closest('.ch'); if (!c || MOBILE.matches) return;
+  const i = chapters.indexOf(c); if (i !== state.idx) go(i);
+});
+if (location.hash) { const i = chapters.findIndex(c => '#' + c.id === location.hash); if (i > 0) setTimeout(() => go(i), 60); }
+
+/* ---------- header menu ---------- */
 const bar = $('.bar'), menu = $('.bar__menu');
-const closeMenu = () => { bar.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); menu.textContent = 'Menu'; };
+function closeMenu() { bar.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); menu.textContent = 'Menu'; }
 menu.addEventListener('click', () => {
   const open = bar.classList.toggle('is-open');
   menu.setAttribute('aria-expanded', String(open));
   menu.textContent = open ? 'Close' : 'Menu';
 });
-$$('.bar__nav a').forEach(a => a.addEventListener('click', closeMenu));
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
-const navLinks = new Map($$('.bar__nav a').map(a => [a.getAttribute('href').slice(1), a]));
-const inView = new Set();
-const navIO = new IntersectionObserver(entries => {
-  entries.forEach(e => e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id));
-  const ids = [...navLinks.keys()], current = ids.filter(id => inView.has(id)).pop();
-  navLinks.forEach((a, id) => a.setAttribute('aria-current', String(id === current)));
-}, { rootMargin: '-45% 0px -50% 0px' });
-navLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) navIO.observe(s); });
 
-/* ---------- Fig. 03: the portrait as a 1-bit halftone ---------- */
+/* ---------- Fig. 04: the portrait as a 1-bit halftone, developed when About opens ---------- */
 (function portrait() {
   const c = $('#portrait'); if (!c) return;
   const g = c.getContext('2d'), im = new Image();
-  const INK = 0xff0e0e0e, PAPER = 0xffe8ecED;
-  let cw, ch, dots = null, start = 0, done = false;
-
+  const INK = 0xff0e0e0e, PAPER = 0xffe8eced;
+  let cw, ch, dots = null, start = 0, done = false, wanted = false;
   function build() {
     if (!im.naturalWidth) return;
-    const r = c.getBoundingClientRect(), cell = 2;
-    cw = Math.max(10, Math.round(r.width / cell)); ch = Math.round(cw * im.naturalHeight / im.naturalWidth);
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    cw = Math.max(10, Math.round(r.width / 2)); ch = Math.round(cw * im.naturalHeight / im.naturalWidth);
     c.width = cw; c.height = ch;
     const o = document.createElement('canvas'); o.width = cw; o.height = ch;
     const x = o.getContext('2d'); x.drawImage(im, 0, 0, cw, ch);
@@ -81,7 +140,7 @@ navLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) navI
       const a = d[i * 4 + 3] / 255;
       let l = (d[i * 4] * .2126 + d[i * 4 + 1] * .7152 + d[i * 4 + 2] * .0722) / 255;
       l = Math.pow(Math.min(1, Math.max(0, (l - .04) * 1.3)), .72);
-      l = 1 - (1 - l) * a; // transparent areas print as paper
+      l = 1 - (1 - l) * a;
       dots[i] = l < BAYER[(xx & 3) | ((y & 3) << 2)] ? 1 : 0;
     }
   }
@@ -94,27 +153,31 @@ navLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) navI
     }
     g.putImageData(img, 0, 0);
   }
-  function develop(t) {
-    if (done) return draw(1);
-    if (!start) start = t;
-    const p = Math.min(1, (t - start) / 1700);
-    draw(1 - Math.pow(1 - p, 3));
-    if (p >= 1) done = true;
-  }
-  im.onload = () => {
-    build();
+  function run() {
+    if (!dots || start) return;
     if (RM.matches) { done = true; draw(1); return; }
-    draw(0);
-    new IntersectionObserver(([e], io) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const step = t => { develop(t); if (!done) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    }, { threshold: .3 }).observe(c);
-  };
+    const step = t => { if (!start) start = t; const p = Math.min(1, (t - start) / 1700); draw(1 - Math.pow(1 - p, 3)); if (p < 1) requestAnimationFrame(step); else done = true; };
+    requestAnimationFrame(step);
+  }
+  im.onload = () => { build(); draw(RM.matches ? 1 : 0); if (wanted) run(); };
   im.src = c.dataset.src;
-  new ResizeObserver(() => { build(); draw(done ? 1 : 0); }).observe(c);
+  c.closest('.ch').addEventListener('chapter:enter', () => { wanted = true; run(); });
+  new ResizeObserver(() => { build(); draw(done ? 1 : start ? 1 : 0); }).observe(c);
 })();
+
+/* ---------- project dialogs ---------- */
+let opener = null;
+function openDialog(d, from) {
+  opener = from || document.activeElement;
+  document.documentElement.style.overflow = 'hidden';
+  d.showModal();
+}
+$$('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  $$('[data-close]', d).forEach(b => b.addEventListener('click', () => d.close()));
+  d.addEventListener('close', () => { document.documentElement.style.overflow = ''; opener && opener.focus({ preventScroll: true }); });
+});
+$$('[data-case]').forEach(b => b.addEventListener('click', () => { const d = document.getElementById(b.dataset.case); if (d) openDialog(d, b); }));
 
 /* ---------- demos: auto-play while visible, click a step to hold it ---------- */
 $$('[data-demo]').forEach(d => {
@@ -133,7 +196,7 @@ $$('[data-demo]').forEach(d => {
     d.classList.remove('is-playing');
     if (!play) return;
     d.style.setProperty('--dur', dur(step) + 'ms');
-    void d.offsetWidth; // restart the progress bar
+    void d.offsetWidth;
     d.classList.add('is-playing');
     timer = setTimeout(() => { set((step + 1) % n); schedule(); }, dur(step));
   };
@@ -141,7 +204,7 @@ $$('[data-demo]').forEach(d => {
     set(i); held = true; schedule();
     clearTimeout(resume); resume = setTimeout(() => { held = false; schedule(); }, 12000);
   }));
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }, { threshold: .4 }).observe(d);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) set(RM.matches ? n - 1 : 0); schedule(); }, { threshold: .4 }).observe(d);
   document.addEventListener('visibilitychange', schedule);
   set(RM.matches ? n - 1 : 0);
 });
@@ -150,7 +213,7 @@ $$('[data-demo]').forEach(d => {
 (function viewer() {
   const v = $('#viewer'), data = JSON.parse($('#cert-data').textContent || '[]');
   const img = $('#viewer-img'), paper = $('#viewer-paper'), tabs = $$('[data-view]', v);
-  let cur = null, opener = null;
+  let cur = null;
   const mode = m => {
     const tr = m === 'translation' && cur.translation;
     img.hidden = tr; paper.hidden = !tr;
@@ -161,17 +224,12 @@ $$('[data-demo]').forEach(d => {
   };
   $$('[data-cert]').forEach(b => b.addEventListener('click', () => {
     cur = data.find(c => c.id === b.dataset.cert); if (!cur) return;
-    opener = b;
     $('#viewer-title').textContent = 'Udemy · ' + cur.title;
     img.src = cur.image; img.alt = `${cur.title}: certificate of completion awarded to ${cur.recipient}, ${cur.date}`;
     $$('[data-f]', paper).forEach(f => { const k = f.dataset.f; f.textContent = k === 'hours' ? cur.hours + ' total hours' : cur[k]; });
     mode(b.dataset.mode || 'original');
-    document.documentElement.style.overflow = 'hidden';
-    v.showModal();
+    openDialog(v, b);
   }));
   tabs.forEach(b => b.addEventListener('click', () => mode(b.dataset.view)));
-  $('[data-close]', v).addEventListener('click', () => v.close());
-  v.addEventListener('click', e => { if (e.target === v) v.close(); });
-  v.addEventListener('close', () => { document.documentElement.style.overflow = ''; opener && opener.focus({ preventScroll: true }); });
 })();
 })();

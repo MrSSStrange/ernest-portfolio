@@ -1,20 +1,28 @@
-/* Fig. 01 / Fig. 02 — liquid chrome.
-   A black-chrome sphere whose surface boils like noise. It settles where the cursor is,
-   travels from the hero into the pinned "exploded" section, and every stage of the
-   vacancy scout calms it further: 49 noisy vacancies in, a clean mirror with 4 out. */
+/* One scene for the whole site. Scrolling moves the camera and reshapes black chrome:
+   00 a boiling sphere · 01 it calms stage by stage · 02 it breaks into cubes that line up as a price list
+   03 the cubes fold into a page · 04–06 they orbit as a quiet ring · 07 they scatter into a network. */
 import * as T from './vendor/three.js';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const MOBILE = matchMedia('(max-width: 860px)');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const AMP = [.42, .33, .25, .16, .08, .012];
+const R = 1.5, M = 120;
 
-const heroStage = $('.hero__stage'), xl = $('.xl'), xlStage = $('.xl__stage'), items = $$('.xl__item');
-const N = items.length || 6;
-const AMP = [.42, .33, .25, .16, .08, .012];   // surface noise after each stage of the scout
-const R = 1.5;
+/* per chapter: where the object sits (fraction of the viewport), camera distance, tilt and which form it takes */
+const K = [
+  { x: .22, y: .1, z: 20, rx: .0, ry: .0, sphere: 1, table: 0, page: 0, ring: 0, cloud: 0 },
+  { x: -.2, y: 0, z: 15.5, rx: .0, ry: .0, sphere: 1, table: 0, page: 0, ring: 0, cloud: 0 },
+  { x: .15, y: 0, z: 18.5, rx: -.32, ry: .42, sphere: 0, table: 1, page: 0, ring: 0, cloud: 0 },
+  { x: -.21, y: 0, z: 16, rx: -.18, ry: -.38, sphere: 0, table: 0, page: 1, ring: 0, cloud: 0 },
+  { x: -.3, y: -.02, z: 25, rx: 1.15, ry: .15, sphere: 0, table: 0, page: 0, ring: 1, cloud: 0 },
+  { x: .31, y: 0, z: 24, rx: .35, ry: .5, sphere: 0, table: 0, page: 0, ring: 1, cloud: 0 },
+  { x: 0, y: .02, z: 24, rx: .7, ry: 0, sphere: 0, table: 0, page: 0, ring: 1, cloud: 0 },
+  { x: 0, y: 0, z: 20, rx: .1, ry: 0, sphere: 0, table: 0, page: 0, ring: 0, cloud: 1 },
+];
+const KEYS = Object.keys(K[0]);
 
 let renderer;
 try {
@@ -26,38 +34,32 @@ try {
   document.documentElement.classList.add('no-webgl');
 }
 
-if (renderer && heroStage && xl) {
+if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.outputColorSpace = T.SRGBColorSpace;
 
-  /* ---- a black studio with white strip lights: the only thing chrome can reflect ---- */
-  function studio() {
-    const env = new T.Scene();
-    env.background = new T.Color(0x000000);
-    const strip = (w, h, x, y, z, ry, rx = 0, k = 6) => {
-      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide }));
-      m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
-    };
-    strip(1.2, 9, -5, 0, 1, Math.PI / 2, 0, 7);        // tall strip on the left
-    strip(.5, 9, 5, 1, -1, -Math.PI / 2, 0, 4);        // thin strip on the right
-    strip(10, .6, 0, 5, 0, 0, Math.PI / 2, 5);         // top bar
-    strip(3, 2, 0, 1.5, 6, Math.PI, 0, 2.2);           // soft fill behind the camera
-    strip(10, .25, 0, -3.2, -4, 0, 0, 1.4);            // horizon line
-    const pmrem = new T.PMREMGenerator(renderer);
-    return pmrem.fromScene(env, .02).texture;
-  }
-
-  const scene = new T.Scene();
-  scene.environment = studio();
-  const camera = new T.PerspectiveCamera(26, 1, .1, 100);
-  camera.position.set(0, 0, 20);
-
-  /* ---- the material: mirror chrome with vertex noise and recomputed normals ---- */
-  const U = {
-    uTime: { value: 0 }, uAmp: { value: AMP[0] }, uFreq: { value: .8 },
-    uCalm: { value: new T.Vector3(0, 0, 1) }, uCalmK: { value: 0 }, uPulse: { value: 0 }
+  /* ---- a black studio with white strip lights: the only thing the chrome reflects ---- */
+  const env = new T.Scene();
+  env.background = new T.Color(0x000000);
+  const strip = (w, h, x, y, z, ry, rx, k) => {
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
   };
+  strip(1.2, 9, -5, 0, 1, Math.PI / 2, 0, 7);
+  strip(.5, 9, 5, 1, -1, -Math.PI / 2, 0, 4);
+  strip(10, .6, 0, 5, 0, 0, Math.PI / 2, 5);
+  strip(3, 2, 0, 1.5, 6, Math.PI, 0, 2.2);
+  strip(7, .35, 0, -1.2, 7, Math.PI, .25, 3.2);          // a low bar in front, so faces toward the camera catch a line of light
+  strip(10, .25, 0, -3.2, -4, 0, 0, 1.4);
+  const scene = new T.Scene();
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(env, .02).texture;
+  const camera = new T.PerspectiveCamera(26, 1, .1, 200);
+  camera.position.set(0, 0, 20);
+  const world = new T.Group(); scene.add(world);
+
+  /* ---- the sphere: chrome with boiling noise that settles under the cursor ---- */
+  const U = { uTime: { value: 0 }, uAmp: { value: AMP[0] }, uFreq: { value: .8 }, uCalm: { value: new T.Vector3(0, 0, 1) }, uCalmK: { value: 0 }, uPulse: { value: 0 } };
   const chrome = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: .09, envMapIntensity: 1.1 });
   chrome.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -94,73 +96,160 @@ vec3 shape(vec3 p){
   #endif`)
       .replace('#include <begin_vertex>', 'vec3 transformed=dP;');
   };
-  const blob = new T.Mesh(new T.IcosahedronGeometry(R, 72), chrome);
-  scene.add(blob);
+  const sphere = new T.Mesh(new T.IcosahedronGeometry(R, 72), chrome);
+  world.add(sphere);
+
+  /* ---- 120 chrome cubes and the layouts they move between ---- */
+  const cubeMat = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: .92, roughness: .3, envMapIntensity: 2.6, clearcoat: .6, clearcoatRoughness: .2 });
+  const cubes = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), cubeMat, M);
+  cubes.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  world.add(cubes);
+  const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const layout = () => ({ p: new Float32Array(M * 3), s: new Float32Array(M * 3) });
+  const L = { sphere: layout(), table: layout(), page: layout(), ring: layout(), cloud: layout() };
+  const put = (o, i, x, y, z, sx, sy = sx, sz = sx) => { o.p.set([x, y, z], i * 3); o.s.set([sx, sy, sz], i * 3); };
+
+  for (let i = 0; i < M; i++) {                         // tucked inside the sphere
+    const y = 1 - (i + .5) / M * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+    put(L.sphere, i, Math.cos(a) * r * 1.1, y * 1.1, Math.sin(a) * r * 1.1, .02);
+  }
+  { // price list: six rows in three categories, [id] [service bar] [price]
+    let i = 0, y = 1.45;
+    const lens = [9, 7, 5, 8, 6, 10];
+    for (let row = 0; row < 6; row++) {
+      if (row && row % 2 === 0) y -= .22;
+      put(L.table, i++, -2.45, y, 0, .3);
+      for (let k = 0; k < lens[row]; k++) put(L.table, i++, -1.95 + k * .25, y, 0, .2);
+      for (let k = 0; k < 3; k++) put(L.table, i++, 1.75 + k * .25, y, 0, .2);
+      y -= .5;
+    }
+    for (; i < M; i++) put(L.table, i, 0, 0, 0, 0);
+  }
+  { // a page: heading, text, a table block, text
+    let i = 0, y = 1.9;
+    const row = (n, h = .2, w = .22) => { for (let k = 0; k < n && i < M; k++) put(L.page, i++, -1.4 + k * .255, y, 0, w, h, .05); y -= .34; };
+    row(7, .3); y -= .1; row(12); row(11); row(6); y -= .12;
+    for (let r = 0; r < 3; r++) { for (let c = 0; c < 4; c++) for (let k = 0; k < 3 && i < M; k++) put(L.page, i++, -1.4 + (c * 3 + k) * .255, y, 0, .25, .22, .05); y -= .3; }
+    y -= .12; row(12); row(8);
+    for (; i < M; i++) put(L.page, i, 0, 0, 0, 0);
+  }
+  for (let i = 0; i < M; i++) {                         // a quiet ring
+    const a = i / M * Math.PI * 2, r = 3.1 + (rnd() - .5) * .5;
+    put(L.ring, i, Math.cos(a) * r, (rnd() - .5) * .35, Math.sin(a) * r, .07 + rnd() * .1);
+  }
+  for (let i = 0; i < M; i++) {                         // the network
+    const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.cbrt(rnd()), q = Math.sqrt(1 - u * u);
+    put(L.cloud, i, Math.cos(a) * q * r * 7.5, u * r * 3.8, Math.sin(a) * q * r * 3.5, .05 + rnd() * .05);
+  }
+  const pairs = [];                                     // connect each node of the network to its two nearest
+  for (let i = 0; i < M; i++) {
+    const d = [];
+    for (let j = 0; j < M; j++) if (j !== i) d.push([Math.hypot(L.cloud.p[i * 3] - L.cloud.p[j * 3], L.cloud.p[i * 3 + 1] - L.cloud.p[j * 3 + 1], L.cloud.p[i * 3 + 2] - L.cloud.p[j * 3 + 2]), j]);
+    d.sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(([, j]) => { if (!pairs.some(p => (p[0] === j && p[1] === i) || (p[0] === i && p[1] === j))) pairs.push([i, j]); });
+  }
+  const linePos = new Float32Array(pairs.length * 6);
+  const lineGeo = new T.BufferGeometry();
+  lineGeo.setAttribute('position', new T.BufferAttribute(linePos, 3).setUsage(T.DynamicDrawUsage));
+  const lineMat = new T.LineBasicMaterial({ color: 0xedece8, transparent: true, opacity: 0, toneMapped: false });
+  const lines = new T.LineSegments(lineGeo, lineMat);
+  lines.frustumCulled = false;
+  world.add(lines);
+  const seed = Array.from({ length: M }, () => [rnd() * 6.28, rnd() * 6.28, .3 + rnd() * .8, rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]);
 
   /* ---- state ---- */
-  const s = { x: 0, y: 0, scale: 1, amp: .36, yaw: 0, pitch: 0, mx: .5, my: .5, calmK: 0, opacity: 0, pulse: 0 };
-  const goal = { ...s, opacity: 1 };
-  let visible = true, raf = 0, last = performance.now(), time = 0, active = -1;
-  const decoded = new Set(), calmDir = new T.Vector3(), tmp = new T.Vector3();
+  const S = window.scenes || { g: 0, idx: 0, local: 0, sub: -1 };
+  const cur = { ...K[0], amp: .36, calmK: 0, mx: .5, my: .5, pulse: 0 };
+  const dummy = new T.Object3D(), tmp = new T.Vector3(), calmDir = new T.Vector3(0, 0, 1);
+  let time = 0, last = performance.now(), raf = 0, calmTarget = 0, mx = .5, my = .5;
 
   addEventListener('pointermove', e => {
-    goal.mx = e.clientX / innerWidth; goal.my = e.clientY / innerHeight;
-    // where on the sphere is the cursor pointing? (in the sphere's own space)
-    tmp.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1, .5).unproject(camera).sub(camera.position).normalize();
-    const toC = blob.position.clone().sub(camera.position), tc = toC.dot(tmp), d2 = toC.lengthSq() - tc * tc, rr = R * blob.scale.x * 1.25;
-    if (d2 < rr * rr) {
-      const hit = camera.position.clone().add(tmp.multiplyScalar(tc - Math.sqrt(Math.max(0, rr * rr - d2))));
-      calmDir.copy(hit.sub(blob.position)).normalize().applyQuaternion(blob.quaternion.clone().invert());
-      goal.calmK = 1;
-    } else goal.calmK = 0;
+    mx = e.clientX / innerWidth; my = e.clientY / innerHeight;
+    // which point of the sphere is under the cursor?
+    tmp.set(mx * 2 - 1, -my * 2 + 1, .5).unproject(camera).sub(camera.position).normalize();
+    const c = new T.Vector3(); sphere.getWorldPosition(c);
+    const toC = c.clone().sub(camera.position), tc = toC.dot(tmp), d2 = toC.lengthSq() - tc * tc, rr = R * world.scale.x * sphere.scale.x * 1.25;
+    if (rr > .01 && d2 < rr * rr) {
+      const hit = camera.position.clone().add(tmp.clone().multiplyScalar(tc - Math.sqrt(Math.max(0, rr * rr - d2))));
+      calmDir.copy(hit.sub(c)).normalize().applyQuaternion(world.quaternion.clone().invert());
+      calmTarget = 1;
+    } else calmTarget = 0;
     wake();
   }, { passive: true });
-  document.addEventListener('pointerleave', () => { goal.calmK = 0; wake(); });
-  [heroStage, xlStage].forEach(el => el && el.addEventListener('click', () => { s.pulse = 1; wake(); }));
+  addEventListener('pointerdown', e => { if (!e.target.closest('a,button,input,dialog')) { cur.pulse = 1; wake(); } });
 
-  function measure() {
-    const vw = innerWidth, vh = innerHeight;
-    const hr = heroStage.getBoundingClientRect(), xr = xlStage.getBoundingClientRect(), sec = xl.getBoundingClientRect();
-    const travel = clamp(1 - sec.top / vh), t = ease(travel);
-    const r = { x: lerp(hr.left, xr.left, t), y: lerp(hr.top, xr.top, t), w: lerp(hr.width, xr.width, t), h: lerp(hr.height, xr.height, t) };
-    const prog = clamp(-sec.top / Math.max(1, sec.height - vh));
-    active = travel < 1 || prog < .12 ? -1 : Math.min(N - 1, Math.floor((prog - .12) / .8 * N));
-    goal.amp = active < 0 ? lerp(.36, AMP[0], t) : AMP[active];
-    const wpp = 2 * camera.position.z * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) / vh;
-    goal.scale = Math.min(r.w, r.h) * wpp / (2 * R * 1.42);
-    goal.x = (r.x + r.w / 2 - vw / 2) * wpp; goal.y = -(r.y + r.h / 2 - vh / 2) * wpp;
-    visible = sec.bottom > 0;
-    goal.opacity = clamp((sec.bottom - vh * .45) / (vh * .4));
+  function target() {
+    const g = S.g || 0, out = { ...K[0] };
+    for (let b = 1; b < K.length; b++) {
+      const t = smooth((g - (b - .2)) / .36);
+      if (t <= 0) break;
+      KEYS.forEach(k => { out[k] = lerp(out[k], K[b][k], t); });
+    }
+    if (MOBILE.matches) { out.x = 0; out.y = .25; out.z *= 1.05; }
+    return out;
   }
 
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    measure();
-    const k = RM.matches ? 1 : 1 - Math.pow(.002, dt);
-    for (const key of ['x', 'y', 'scale', 'mx', 'my', 'opacity']) s[key] = lerp(s[key], goal[key], k);
-    s.amp = lerp(s.amp, goal.amp, RM.matches ? 1 : 1 - Math.pow(.06, dt));
-    s.calmK = lerp(s.calmK, goal.calmK, RM.matches ? 1 : 1 - Math.pow(.02, dt));
-    s.pulse *= Math.pow(.08, dt);
     if (!RM.matches) time += dt;
-    blob.position.set(s.x, s.y, 0);
-    blob.scale.setScalar(s.scale);
-    blob.rotation.set((s.my - .5) * .5 + time * .02, (s.mx - .5) * .9 + time * .06, 0);
-    U.uTime.value = time; U.uAmp.value = s.amp; U.uCalmK.value = s.calmK; U.uPulse.value = s.pulse;
-    U.uCalm.value.lerp(calmDir, .15).normalize();
-    renderer.domElement.style.opacity = s.opacity.toFixed(3);
-    renderer.render(scene, camera);
-    labels();
-    const settling = Math.abs(s.amp - goal.amp) + Math.abs(s.x - goal.x) + Math.abs(s.y - goal.y) + Math.abs(s.calmK - goal.calmK) + s.pulse > .002;
-    raf = visible && !document.hidden && (!RM.matches || settling) ? requestAnimationFrame(frame) : 0;
-  }
+    const goal = target(), k = RM.matches ? 1 : 1 - Math.pow(.004, dt);
+    KEYS.forEach(key => { cur[key] = lerp(cur[key], goal[key], k); });
+    cur.mx = lerp(cur.mx, mx, k); cur.my = lerp(cur.my, my, k);
+    cur.pulse *= Math.pow(.08, dt);
+    const ampGoal = S.idx === 1 ? (S.sub < 0 ? AMP[0] : AMP[S.sub]) : .36;
+    cur.amp = lerp(cur.amp, ampGoal, RM.matches ? 1 : 1 - Math.pow(.06, dt));
+    cur.calmK = lerp(cur.calmK, calmTarget, RM.matches ? 1 : 1 - Math.pow(.02, dt));
 
-  function labels() {
-    items.forEach((li, i) => {
-      const on = active >= i;
-      li.classList.toggle('is-on', on);
-      li.classList.toggle('is-active', active === i);
-      if (on && !decoded.has(i)) { decoded.add(i); window.decode && window.decode(li.querySelector('.xl__name')); }
-    });
+    // camera and placement
+    camera.position.z = cur.z;
+    const vh = 2 * cur.z * Math.tan(T.MathUtils.degToRad(camera.fov / 2)), vw = vh * camera.aspect;
+    const fit = MOBILE.matches ? .58 : Math.min(1, camera.aspect / 1.2);
+    world.position.set(cur.x * vw, cur.y * vh, 0);
+    world.scale.setScalar(fit);
+    const spin = time * (.05 + cur.ring * .1 + cur.cloud * .04);
+    world.rotation.set(cur.rx + (cur.my - .5) * .35, cur.ry + (cur.mx - .5) * .6 + spin * (cur.ring + cur.cloud), 0, 'XYZ');
+
+    // the sphere grows or shrinks with its weight
+    sphere.scale.setScalar(Math.max(.0001, smooth(cur.sphere)));
+    sphere.rotation.y = time * .06; sphere.visible = cur.sphere > .01;
+    U.uTime.value = time; U.uAmp.value = cur.amp; U.uCalmK.value = cur.calmK; U.uPulse.value = cur.pulse;
+    U.uCalm.value.lerp(calmDir, .15).normalize();
+
+    // cubes: weighted mix of the layouts, spinning only when they are free
+    const w = { sphere: cur.sphere, table: cur.table, page: cur.page, ring: cur.ring, cloud: cur.cloud };
+    const sum = Object.values(w).reduce((a, b) => a + b, 0) || 1;
+    const free = (w.ring + w.cloud) / sum, burst = cur.pulse * .6;
+    cubes.visible = w.sphere / sum < .995;
+    for (let i = 0; i < M; i++) {
+      let x = 0, y = 0, z = 0, sx = 0, sy = 0, sz = 0;
+      for (const key in w) {
+        const f = w[key] / sum; if (!f) continue;
+        const o = L[key], j = i * 3;
+        x += o.p[j] * f; y += o.p[j + 1] * f; z += o.p[j + 2] * f;
+        sx += o.s[j] * f; sy += o.s[j + 1] * f; sz += o.s[j + 2] * f;
+      }
+      const sd = seed[i];
+      dummy.position.set(x + sd[3] * burst, y + sd[4] * burst, z + sd[5] * burst);
+      dummy.rotation.set((sd[0] + time * sd[2]) * free, (sd[1] + time * sd[2] * .7) * free, 0);
+      dummy.scale.set(Math.max(sx, 1e-4), Math.max(sy, 1e-4), Math.max(sz, 1e-4));
+      dummy.updateMatrix();
+      cubes.setMatrixAt(i, dummy.matrix);
+    }
+    cubes.instanceMatrix.needsUpdate = true;
+
+    // network lines
+    lineMat.opacity = smooth((w.cloud / sum - .5) / .5) * .32;
+    lines.visible = lineMat.opacity > .005;
+    if (lines.visible) {
+      pairs.forEach(([a, b], n) => {
+        cubes.getMatrixAt(a, dummy.matrix); tmp.setFromMatrixPosition(dummy.matrix); linePos.set([tmp.x, tmp.y, tmp.z], n * 6);
+        cubes.getMatrixAt(b, dummy.matrix); tmp.setFromMatrixPosition(dummy.matrix); linePos.set([tmp.x, tmp.y, tmp.z], n * 6 + 3);
+      });
+      lineGeo.attributes.position.needsUpdate = true;
+    }
+
+    renderer.render(scene, camera);
+    const settling = KEYS.some(key => Math.abs(cur[key] - goal[key]) > .001) || cur.pulse > .002 || Math.abs(cur.amp - ampGoal) > .001;
+    raf = !document.hidden && (!RM.matches || settling) ? requestAnimationFrame(frame) : 0;
   }
 
   function resize() {
@@ -169,12 +258,11 @@ vec3 shape(vec3 p){
     wake();
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-
   addEventListener('resize', resize);
   addEventListener('scroll', wake, { passive: true });
   document.addEventListener('visibilitychange', wake);
   RM.addEventListener?.('change', wake);
-  resize(); measure();
-  Object.assign(s, { x: goal.x, y: goal.y, scale: goal.scale, amp: goal.amp });
+  resize();
+  Object.assign(cur, target());
   requestAnimationFrame(() => renderer.domElement.classList.add('is-ready'));
 }

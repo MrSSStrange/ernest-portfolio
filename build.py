@@ -35,15 +35,13 @@ digest = cv_source_digest(SRC / 'profile.json', SRC / 'certificates.json')
 assert (ROOT / 'assets/cv-source.sha256').read_text().strip() == digest, \
     'CV PDF is out of date. Regenerate it with build_cv.py before building the site.'
 
-# experience: the two current roles in full, the rest as one line
+# experience: the two current roles as compact rows, the rest as one line (full details live in the CV)
 jobs = []
-for n, job in enumerate(profile['experience'][:2]):
-    now = '<br><b>Now</b>' if 'present' in job['period'] else ''
-    items = ''.join(f'<li>{esc(d)}</li>' for d in job.get('details', []))
+for job in profile['experience'][:2]:
+    now = ' <b>Now</b>' if 'present' in job['period'] else ''
     jobs.append(
-        f'<li class="job" data-reveal style="--d:{n * 80}ms"><p class="job__when mono">{esc(dash(job["period"]))}{now}</p>'
-        f'<div><h4>{esc(job["role"])}</h4><p class="job__org">{esc(job["company"])}</p>'
-        f'<ul class="job__list">{items}</ul></div></li>')
+        f'<li class="job"><p class="job__when mono">{esc(dash(job["period"]))}{now}</p>'
+        f'<div><h3>{esc(job["role"])}</h3><p class="job__org">{esc(job["company"])}</p></div></li>')
 earlier = ' · '.join(f'{esc(j["role"])}, {esc(j["company"])} ({years(j["period"])})' for j in profile['experience'][2:])
 edu = profile['education'][0]
 facts = (f'<dt class="mono">Earlier</dt><dd>{earlier}</dd>'
@@ -55,9 +53,9 @@ columns = [(g['level'], g['skills'], '') for g in profile['skill_groups']]
 columns += [('AI assistants', profile.get('ai_tools', []), ' skill--soft'),
             ('Automation tools', profile.get('additional_skills', []), ' skill--soft')]
 skills = ''.join(
-    f'<div class="skill{cls}" data-reveal style="--d:{(i % 4) * 70}ms"><h3 class="mono">{esc(title)}<span>{len(items):02}</span></h3>'
-    f'<ul>{"".join(f"<li>{esc(s)}</li>" for s in items)}</ul></div>'
-    for i, (title, items, cls) in enumerate(columns))
+    f'<div class="skill{cls}"><dt class="mono">{esc(title)}<span>{len(items):02}</span></dt>'
+    f'<dd>{" <i>·</i> ".join(esc(s) for s in items)}</dd></div>'
+    for title, items, cls in columns)
 
 # certificates
 cards, cert_data = [], []
@@ -66,7 +64,7 @@ for i, c in enumerate(certificates):
     translation = (f'<button class="btn" type="button" data-cert="{esc(c["id"])}" data-mode="translation">English translation</button>'
                    if c['translation'] else '')
     cards.append(
-        f'<article class="cert" data-reveal style="--d:{i * 90}ms">'
+        f'<article class="cert">'
         f'<button class="cert__img" type="button" data-cert="{esc(c["id"])}" aria-label="Open certificate: {esc(c["title"])}">'
         f'<img src="{image}" width="1600" height="1190" loading="lazy" alt="Udemy certificate: {esc(c["title"])}"></button>'
         f'<div class="cert__meta"><p class="mono">Udemy · {c["hours"]} hours · <time datetime="{esc(c["iso_date"])}">{esc(c["date"])}</time></p>'

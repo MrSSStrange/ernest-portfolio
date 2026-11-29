@@ -10,13 +10,13 @@ Single source of truth for the site's look. If `src/style.css` or `src/main.js` 
 - **Positioning:** technical, early-career, honest — proof over claims.
 - **Adjectives:** precise, honest, calm, confident, engineered.
 - **Essence:** monochrome technical editorial.
-- **Structure (kept tight on purpose):** hero → 01 Work (3 cases) → 02 About + experience → 03 Skills → 04 Learning → 05 Contact.
+- **Structure: one scene, eight chapters.** 00 intro → 01 vacancy scout → 02 price list import → 03 document import → 04 about → 05 skills → 06 learning → 07 contact. The page scrolls, but panels stay fixed and cross-fade in place (scroll moves the camera, not the content), in the spirit of immersive sites such as Neural Monitor on GetLayers.
 
 ## Aesthetic commitment
 
 A black newspaper: near-black page, off-white type, a 12-column grid drawn with 1px rules, sharp corners, mono metadata, huge tight grotesk headlines. No hue anywhere; emphasis is inversion (off-white fill, black text). The page ends on an inverted paper-coloured Contact section.
 
-**Signature move — liquid chrome that calms down.** Fig. 01 is a real-time WebGL sphere of black liquid chrome. Its surface boils with simplex noise like a raw feed; where the cursor points it settles into a mirror, and a click stirs it. It reflects only a custom black studio with white strip lights, so it stays strictly monochrome. As you scroll it travels out of the hero into Fig. 02, a pinned section that walks through the six stages of the vacancy scout (RSS → title filter → memory → DeepSeek → score filter → Telegram); every stage lowers the noise, and after the last one (4 matches out of 49) it is a perfect black mirror sphere. Stage labels decode out of digital noise as they light up. Fig. 03 keeps a 1-bit language: the portrait is printed as a halftone that develops top to bottom.
+**Signature move — black chrome that changes shape with the story.** One WebGL scene behind the whole site. 00: a sphere of liquid black chrome boils like a raw feed and settles under the cursor; a click stirs it. 01: every stage of the vacancy scout calms it, until after the sixth (4 matches out of 49) it is a clean mirror. 02: it bursts into 120 brushed-chrome cubes that line up as a price list ([id] [service] [price], three categories). 03: the cubes fold into a page (heading, text, a table block). 04–06: they orbit as a quiet ring (around the portrait in About). 07: they scatter into a network of points joined by thin lines behind the contacts. Everything reflects only a custom black studio with white strip lights, so it stays monochrome.
 
 Inspiration: the "one interactive object" idea of immersive product sites (Artefakt, Prisma, Soda on GetLayers), transposed to a portfolio — the object is the work itself, not decoration. Nothing is copied from those templates.
 
@@ -90,6 +90,8 @@ Artifact: portfolio. Positioning: technical, honest. Adjectives: precise, honest
 - No WebGL: `.no-webgl` hides the stages and shows the layer list as a plain section.
 
 ## Changelog
+
+- 2026-11-29 — Whole site turned into one scene with eight fixed, cross-fading chapters; chrome sphere → cubes (table, page, ring) → network; project details and demos moved into dialogs; chapter HUD on the right.
 
 - 2026-11-29 — The layer stack read as flat boards; replaced by liquid black chrome that calms stage by stage. Leader lines removed.
 - 2026-11-29 — Fig. 01 noise field replaced by the 3D scout stack; new pinned Fig. 02 "the scout, exploded"; decode effect on mono labels.

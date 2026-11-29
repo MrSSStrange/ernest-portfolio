@@ -10,7 +10,7 @@
 <meta property="og:title" content="Ernest Muzafarov — AI &amp; Automation Engineer">
 <meta property="og:description" content="Noise in, structure out: tools that turn messy, repetitive work into output a person can check.">
 <meta property="og:url" content="https://ernestmuzafarov.tech/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0a0a'/%3E%3Crect x='4' y='4' width='8' height='2' fill='%23edece8'/%3E%3Crect x='4' y='7' width='5' height='2' fill='%23edece8'/%3E%3Crect x='4' y='10' width='8' height='2' fill='%23edece8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0a0a'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='%23edece8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=Martian+Mono:wdth,wght@87.5,400;87.5,500&display=swap">
@@ -20,7 +20,6 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="progress" aria-hidden="true"></div>
 
 <header class="bar">
  <a class="bar__name" href="#top">Ernest Muzafarov</a>
@@ -31,158 +30,219 @@
  <button class="bar__menu mono" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 </header>
 
-<main id="main">
+<nav class="hud" aria-label="Chapters">
+ <ol>
+  <li><a href="#top" data-go="0"><span>00</span><em>Intro</em></a></li>
+  <li><a href="#work" data-go="1"><span>01</span><em>Vacancy scout</em></a></li>
+  <li><a href="#price" data-go="2"><span>02</span><em>Price list import</em></a></li>
+  <li><a href="#docs" data-go="3"><span>03</span><em>Document import</em></a></li>
+  <li><a href="#about" data-go="4"><span>04</span><em>About</em></a></li>
+  <li><a href="#skills" data-go="5"><span>05</span><em>Skills</em></a></li>
+  <li><a href="#learning" data-go="6"><span>06</span><em>Learning</em></a></li>
+  <li><a href="#contact" data-go="7"><span>07</span><em>Contact</em></a></li>
+ </ol>
+</nav>
+<p class="now mono" aria-hidden="true"><b class="now__n">00</b><span class="now__t">Intro</span><i class="now__bar"><i></i></i></p>
 
-<section class="hero" id="top" aria-labelledby="hero-title">
- <div class="hero__meta wrap mono">
-  <span data-decode>AI &amp; automation engineer</span><span data-decode>Kazan, Russia</span><span data-decode>Portfolio · 2026</span><span class="hero__status"><i aria-hidden="true"></i>Open to work</span>
- </div>
- <div class="hero__grid wrap">
-  <div class="hero__intro">
-   <p class="lead" data-reveal style="--d:500ms"><b>Early-career AI and automation engineer.</b> I lead technical support for a medical information system and build tools that turn messy, repetitive work into structured output a person can check.</p>
-   <div class="hero__actions" data-reveal style="--d:650ms">
-    <a class="btn btn--solid" href="#work">See the work <span aria-hidden="true">↓</span></a>
+<main id="main" class="chapters">
+
+<!-- 00 · intro -->
+<section class="ch ch--hero" id="top" style="--len:150" aria-labelledby="hero-title">
+ <div class="ch__panel"><div class="ch__inner wrap">
+  <p class="hero__meta mono rv" style="--k:0"><span data-decode>AI &amp; automation engineer</span><span data-decode>Kazan, Russia</span><span class="hero__status"><i aria-hidden="true"></i>Open to work</span></p>
+  <h1 class="hero__title" id="hero-title"><span class="line"><span class="rv" style="--k:1">Ernest</span></span> <span class="line"><span class="rv" style="--k:2">Muzafarov</span></span></h1>
+  <div class="hero__foot">
+   <p class="lead rv" style="--k:3"><b>Early-career AI and automation engineer.</b> I lead technical support for a medical information system and build tools that turn messy, repetitive work into structured output a person can check.</p>
+   <div class="hero__actions rv" style="--k:4">
+    <a class="btn btn--solid" href="#work" data-go="1">See the work <span aria-hidden="true">↓</span></a>
     <a class="btn" href="https://t.me/ErnestKzn" target="_blank" rel="noopener">Telegram <span aria-hidden="true">↗</span></a>
    </div>
   </div>
-  <figure class="hero__fig" data-reveal style="--d:250ms">
-   <div class="hero__stage stage" role="img" aria-label="A sphere of black liquid chrome whose surface boils like noise and turns smooth under the cursor"></div>
-   <figcaption class="mono"><span data-decode>Fig. 01</span><span>Liquid chrome. It boils like a raw feed and settles where your cursor is. Click to stir it.</span></figcaption>
+  <p class="hint mono rv" style="--k:5">Scroll · the chrome follows your cursor · click to stir it</p>
+ </div></div>
+</section>
+
+<!-- 01 · vacancy scout -->
+<section class="ch ch--right" id="work" style="--len:280" data-steps="6" aria-labelledby="scout-title">
+ <div class="ch__panel"><div class="ch__inner wrap"><div class="ch__col">
+  <p class="kicker mono rv" style="--k:0"><b>01 / 03</b><span data-decode>Learning project · November 2026</span></p>
+  <h2 class="ch__title" id="scout-title"><span class="line"><span class="rv" style="--k:1">Vacancy scout</span></span></h2>
+  <p class="metric rv" style="--k:2"><b>49</b> in <span>→</span> <b>4</b> out</p>
+  <p class="ch__text rv" style="--k:3">An n8n workflow that reads a job feed every morning, lets DeepSeek turn each vacancy into structured JSON and sends only real matches to Telegram. Every stage calms the surface.</p>
+  <ol class="stages rv" style="--k:4">
+   <li><span class="mono">01</span><b class="mono">RSS feed</b><em>49</em></li>
+   <li><span class="mono">02</span><b class="mono">Title filter</b><em>23</em></li>
+   <li><span class="mono">03</span><b class="mono">Memory</b><em>new</em></li>
+   <li><span class="mono">04</span><b class="mono">DeepSeek</b><em>JSON</em></li>
+   <li><span class="mono">05</span><b class="mono">Score ≥ 30</b><em>4</em></li>
+   <li><span class="mono">06</span><b class="mono">Telegram</b><em>4</em></li>
+  </ol>
+  <div class="ch__actions rv" style="--k:5"><button class="btn btn--solid" type="button" data-case="case-scout">Details and demo <span aria-hidden="true">↗</span></button><ul class="tags mono"><li>n8n</li><li>DeepSeek API</li><li>Docker</li></ul></div>
+ </div></div></div>
+</section>
+
+<!-- 02 · price list -->
+<section class="ch ch--left" id="price" style="--len:170" aria-labelledby="price-title">
+ <div class="ch__panel"><div class="ch__inner wrap"><div class="ch__col">
+  <p class="kicker mono rv" style="--k:0"><b>02 / 03</b><span data-decode>At work · medical information system</span></p>
+  <h2 class="ch__title" id="price-title"><span class="line"><span class="rv" style="--k:1">Price list import</span></span></h2>
+  <p class="metric rv" style="--k:2"><b>2 h</b> <span>→</span> <b>10–15</b> min</p>
+  <p class="ch__text rv" style="--k:3">Importing a clinic's price list meant copying every category ID into each service by hand. Now a tool reads the Excel file and returns categories, services and prices with the IDs already matched.</p>
+  <div class="ch__actions rv" style="--k:4"><button class="btn btn--solid" type="button" data-case="case-price">Details and demo <span aria-hidden="true">↗</span></button><a class="btn" href="https://github.com/MrSSStrange/price-list-importer" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
+ </div></div></div>
+</section>
+
+<!-- 03 · document import -->
+<section class="ch ch--right" id="docs" style="--len:170" aria-labelledby="doc-title">
+ <div class="ch__panel"><div class="ch__inner wrap"><div class="ch__col">
+  <p class="kicker mono rv" style="--k:0"><b>03 / 03</b><span data-decode>At work · medical documents</span></p>
+  <h2 class="ch__title" id="doc-title"><span class="line"><span class="rv" style="--k:1">Document import</span></span></h2>
+  <p class="metric rv" style="--k:2"><b>40–50</b> <span>→</span> <b>~10</b> min</p>
+  <p class="ch__text rv" style="--k:3">Each document used to be rebuilt block by block in a constructor to match a Word file. Now a tool reads the finished Word file and returns JSON the system imports straight away.</p>
+  <div class="ch__actions rv" style="--k:4"><button class="btn btn--solid" type="button" data-case="case-docs">Details and demo <span aria-hidden="true">↗</span></button><ul class="tags mono"><li>Python</li><li>Word</li><li>JSON</li></ul></div>
+ </div></div></div>
+</section>
+
+<!-- 04 · about -->
+<section class="ch ch--about" id="about" style="--len:180" aria-labelledby="about-title">
+ <div class="ch__panel"><div class="ch__inner wrap">
+  <figure class="about__fig rv" style="--k:0">
+   <canvas id="portrait" data-src="assets/portrait.png" role="img" aria-label="Portrait of Ernest Muzafarov, printed as a black-and-white halftone"></canvas>
+   <figcaption class="mono"><span>Fig. 04</span><span>Ernest, in 1-bit</span></figcaption>
   </figure>
- </div>
- <h1 class="hero__title wrap" id="hero-title"><span class="line"><span style="--i:0">Ernest</span></span> <span class="line"><span style="--i:1">Muzafarov</span></span></h1>
-</section>
-
-<section class="xl" id="layers" aria-labelledby="xl-title">
- <div class="xl__sticky">
-  <div class="xl__stage stage" aria-hidden="true"></div>
-  <div class="xl__panel">
-   <p class="xl__fig mono"><span data-decode>Fig. 02</span><span>The scout, stage by stage</span></p>
-   <h2 class="xl__title" id="xl-title"><span class="line"><span style="--i:0">Six stages.</span></span><span class="line"><span style="--i:1" class="dim">49 in, 4 out.</span></span></h2>
-   <ol class="xl__list">
-    <li class="xl__item"><span class="xl__n mono">01</span><span class="xl__name mono">RSS feed</span><span class="xl__note">Habr Career, read every morning at 9:00</span><span class="xl__val">49</span></li>
-    <li class="xl__item"><span class="xl__n mono">02</span><span class="xl__name mono">Title filter</span><span class="xl__note">A regular expression keeps AI, ML, LLM</span><span class="xl__val">23</span></li>
-    <li class="xl__item"><span class="xl__n mono">03</span><span class="xl__name mono">Memory</span><span class="xl__note">Links seen on earlier runs are skipped</span><span class="xl__val">new</span></li>
-    <li class="xl__item"><span class="xl__n mono">04</span><span class="xl__name mono">DeepSeek</span><span class="xl__note">Each vacancy becomes structured JSON</span><span class="xl__val">JSON</span></li>
-    <li class="xl__item"><span class="xl__n mono">05</span><span class="xl__name mono">Score filter</span><span class="xl__note">AI role and a match score of 30 or more</span><span class="xl__val">4</span></li>
-    <li class="xl__item"><span class="xl__n mono">06</span><span class="xl__name mono">Telegram</span><span class="xl__note">Best first, one message per vacancy</span><span class="xl__val">4</span></li>
-   </ol>
-   <p class="xl__hint mono">Scroll: every stage calms the surface · click to stir it</p>
+  <div class="about__body">
+   <p class="kicker mono rv" style="--k:1"><b>04</b><span data-decode>About</span></p>
+   <h2 class="ch__title" id="about-title"><span class="line"><span class="rv" style="--k:2">Support lead.</span></span><span class="line"><span class="rv dim" style="--k:3">Automation builder.</span></span></h2>
+   <p class="statement rv" style="--k:4">I lead the technical support team for a medical information system at Giasoft: incidents, logs, PostgreSQL, APIs, rolling the system out to clinics and training the people who use it. Every tool here came from hours lost to the same steps. Now I am moving toward AI engineering: models through APIs, structured output, and measuring whether the result is right.</p>
+   <ol class="jobs rv" style="--k:5">{{EXPERIENCE}}</ol>
+   <dl class="facts rv" style="--k:6">{{FACTS}}</dl>
   </div>
- </div>
+ </div></div>
 </section>
 
-<section class="sec" id="work" aria-labelledby="work-title">
- <div class="sec__head wrap">
-  <p class="label mono"><b>01</b><span data-decode>Selected work</span></p>
-  <h2 class="sec__title" id="work-title"><span class="line"><span style="--i:0">From noise</span></span><span class="line"><span style="--i:1" class="dim">to structure.</span></span></h2>
-  <p class="sec__aside" data-reveal>Three tools from real work. Each demo plays on its own; click a step to look closer.</p>
+<!-- 05 · skills -->
+<section class="ch ch--left" id="skills" style="--len:160" aria-labelledby="skills-title">
+ <div class="ch__panel"><div class="ch__inner wrap"><div class="ch__col ch__col--wide">
+  <p class="kicker mono rv" style="--k:0"><b>05</b><span data-decode>Skills</span></p>
+  <h2 class="ch__title" id="skills-title"><span class="line"><span class="rv" style="--k:1">What I work with.</span></span></h2>
+  <p class="ch__text rv" style="--k:2">Grouped by how well I know each one, not by how impressive it sounds.</p>
+  <dl class="skills rv" style="--k:3">{{SKILLS}}</dl>
+ </div></div></div>
+</section>
+
+<!-- 06 · learning -->
+<section class="ch ch--center" id="learning" style="--len:160" aria-labelledby="learning-title">
+ <div class="ch__panel"><div class="ch__inner wrap">
+  <p class="kicker mono rv" style="--k:0"><b>06</b><span data-decode>Learning</span></p>
+  <h2 class="ch__title" id="learning-title"><span class="line"><span class="rv" style="--k:1">Courses, verified.</span></span></h2>
+  <div class="certs rv" style="--k:2">{{CERTS}}</div>
+ </div></div>
+</section>
+
+<!-- 07 · contact -->
+<section class="ch ch--center ch--last" id="contact" style="--len:150" aria-labelledby="contact-title">
+ <div class="ch__panel"><div class="ch__inner wrap">
+  <p class="kicker mono rv" style="--k:0"><b>07</b><span data-decode>Contact</span></p>
+  <h2 class="contact__title" id="contact-title"><span class="line"><span class="rv" style="--k:1">Let's talk.</span></span></h2>
+  <p class="contact__lead rv" style="--k:2">Open to AI and automation roles. The fastest way to reach me is Telegram.</p>
+  <ul class="links rv" style="--k:3">
+   <li><a class="link" href="https://t.me/ErnestKzn" target="_blank" rel="noopener"><span class="mono">Telegram</span><span class="link__v">@ErnestKzn</span><span class="link__a" aria-hidden="true">↗</span></a></li>
+   <li><a class="link" href="mailto:mega.ernest13@gmail.com"><span class="mono">Email</span><span class="link__v">mega.ernest13@gmail.com</span><span class="link__a" aria-hidden="true">→</span></a></li>
+   <li><a class="link" href="https://github.com/MrSSStrange" target="_blank" rel="noopener"><span class="mono">GitHub</span><span class="link__v">MrSSStrange</span><span class="link__a" aria-hidden="true">↗</span></a></li>
+   <li><a class="link" href="https://www.linkedin.com/in/ernest-muzafarov-919a323a2/" target="_blank" rel="noopener"><span class="mono">LinkedIn</span><span class="link__v">Ernest Muzafarov</span><span class="link__a" aria-hidden="true">↗</span></a></li>
+   <li><a class="link" href="Ernest-Muzafarov-CV.pdf" download="Ernest-Muzafarov-CV.pdf"><span class="mono">CV</span><span class="link__v">Download PDF</span><span class="link__a" aria-hidden="true">↓</span></a></li>
+  </ul>
+  <p class="foot mono rv" style="--k:4"><span>© 2026 Ernest Muzafarov</span><span>Built from scratch: HTML, CSS, JavaScript, WebGL</span><a href="#top" data-go="0">Back to top ↑</a></p>
+ </div></div>
+</section>
+
+</main>
+
+<!-- project details: full text and interactive demo -->
+<dialog class="case" id="case-scout" aria-labelledby="case-scout-title">
+ <div class="case__bar mono"><span id="case-scout-title">01 · Vacancy scout</span><button type="button" data-close>Close ×</button></div>
+ <div class="case__body">
+  <div class="demo demo--scout" data-demo data-step="0" role="group" aria-label="Demo of the vacancy scout workflow">
+   <div class="demo__bar mono"><span>scout · n8n workflow</span><span class="demo__count" aria-live="polite">Step 1/4</span></div>
+   <div class="demo__screen">
+    <p class="demo__head"><span data-on="0">Habr Career feed · 49 vacancies</span><span data-on="1">Title filter · 23 left</span><span data-on="2">Scored by DeepSeek · 4 match</span><span data-on="3">Telegram · 2 new messages</span></p>
+    <ol class="sc-list">
+     <li class="ai keep" style="--i:0"><span>ML Engineer (LLM)</span><b>82</b></li>
+     <li class="no" style="--i:1"><span>Frontend Developer</span></li>
+     <li class="ai keep" style="--i:2"><span>AI Automation Engineer</span><b>64</b></li>
+     <li class="no" style="--i:3"><span>1C Developer</span></li>
+     <li class="ai" style="--i:4"><span>NLP / LLM Researcher</span><b>18</b></li>
+     <li class="no" style="--i:5"><span>Product Manager</span></li>
+     <li class="ai" style="--i:6"><span>Senior ML Engineer</span><b>22</b></li>
+    </ol>
+    <div class="sc-tg" data-on="3">
+     <div class="msg" style="--i:0"><p class="msg__top"><span>ML Engineer (LLM)</span><b class="mono">82/100</b></p><p>Remote · Python, LLM APIs</p><p>Missing: RAG, Docker in production</p></div>
+     <div class="msg" style="--i:1"><p class="msg__top"><span>AI Automation Engineer</span><b class="mono">64/100</b></p><p>Hybrid · n8n, Python</p><p>Missing: LangChain</p></div>
+    </div>
+   </div>
+   <div class="demo__steps mono" style="--n:4"><button type="button" aria-pressed="true"><span>01</span>Read feed</button><button type="button" aria-pressed="false"><span>02</span>Title filter</button><button type="button" aria-pressed="false"><span>03</span>LLM score</button><button type="button" aria-pressed="false"><span>04</span>Telegram</button></div>
+  </div>
+  <dl class="case__text">
+   <div><dt class="mono">Problem</dt><dd>Job feeds are noisy. Many vacancies with “AI” in the title are not about AI or do not fit my level, and reading every one by hand takes time each day.</dd></div>
+   <div><dt class="mono">What I built</dt><dd>An n8n workflow that runs every morning at 9:00. It reads the Habr Career RSS feed, drops non-AI titles with a regular expression and skips links it has seen. The DeepSeek API then turns each vacancy into JSON: AI role or not, level, skills, remote work, a 0–100 match score, what I am missing and why.</dd></div>
+   <div><dt class="mono">Result</dt><dd>On one run: 49 vacancies in the feed, 23 after the title filter, 4 matches scoring 30 or more. Under one cent per run by my estimate, because a cheap rule removes half the feed before the paid model sees it.</dd></div>
+   <div><dt class="mono">What I learned</dt><dd>A field description is a prompt: the model does exactly what it says, and “never guess” stops it inventing details. Green checkmarks do not mean the answer is right, so I check results by eye. Keys stay in n8n credentials.</dd></div>
+  </dl>
+  <p class="case__foot">Learning project, November 2026 · runs locally in Docker · next: label 50 vacancies by hand to measure how accurate the selection is.</p>
  </div>
+</dialog>
 
- <div class="cases wrap">
-
-  <article class="case" aria-labelledby="scout-title">
-   <div class="case__side" data-reveal>
-    <p class="case__n mono">01 / 03 · Learning project</p>
-    <h3 class="case__title" id="scout-title">Vacancy scout</h3>
-    <p class="case__metric"><b>49</b>in, <b>4</b>out</p>
-    <p class="case__sub">vacancies in the feed → matches worth reading</p>
-    <ul class="tags mono"><li>n8n</li><li>DeepSeek API</li><li>Structured JSON</li><li>Docker</li><li>Telegram</li></ul>
-   </div>
-   <div class="case__main">
-    <div class="demo demo--scout" data-demo data-step="0" data-reveal role="group" aria-label="Demo of the vacancy scout workflow">
-     <div class="demo__bar mono"><span>scout · n8n workflow</span><span class="demo__count" aria-live="polite">Step 1/4</span></div>
-     <div class="demo__screen">
-      <p class="demo__head"><span data-on="0">Habr Career feed · 49 vacancies</span><span data-on="1">Title filter · 23 left</span><span data-on="2">Scored by DeepSeek · 4 match</span><span data-on="3">Telegram · 2 new messages</span></p>
-      <ol class="sc-list">
-       <li class="ai keep" style="--i:0"><span>ML Engineer (LLM)</span><b>82</b></li>
-       <li class="no" style="--i:1"><span>Frontend Developer</span></li>
-       <li class="ai keep" style="--i:2"><span>AI Automation Engineer</span><b>64</b></li>
-       <li class="no" style="--i:3"><span>1C Developer</span></li>
-       <li class="ai" style="--i:4"><span>NLP / LLM Researcher</span><b>18</b></li>
-       <li class="no" style="--i:5"><span>Product Manager</span></li>
-       <li class="ai" style="--i:6"><span>Senior ML Engineer</span><b>22</b></li>
-      </ol>
-      <div class="sc-tg" data-on="3">
-       <div class="msg" style="--i:0"><p class="msg__top"><span>ML Engineer (LLM)</span><b class="mono">82/100</b></p><p>Remote · Python, LLM APIs</p><p>Missing: RAG, Docker in production</p></div>
-       <div class="msg" style="--i:1"><p class="msg__top"><span>AI Automation Engineer</span><b class="mono">64/100</b></p><p>Hybrid · n8n, Python</p><p>Missing: LangChain</p></div>
-      </div>
-     </div>
-     <div class="demo__steps mono" style="--n:4"><button type="button" aria-pressed="true"><span>01</span>Read feed</button><button type="button" aria-pressed="false"><span>02</span>Title filter</button><button type="button" aria-pressed="false"><span>03</span>LLM score</button><button type="button" aria-pressed="false"><span>04</span>Telegram</button></div>
+<dialog class="case" id="case-price" aria-labelledby="case-price-title">
+ <div class="case__bar mono"><span id="case-price-title">02 · Price list import</span><button type="button" data-close>Close ×</button></div>
+ <div class="case__body">
+  <div class="demo demo--price" data-demo data-step="0" role="group" aria-label="Demo of the price list importer">
+   <div class="demo__bar mono"><span>price-list-importer · python</span><span class="demo__count" aria-live="polite">Step 1/3</span></div>
+   <div class="demo__screen">
+    <p class="demo__head"><span data-on="0">price.xlsx · 6 services, no IDs</span><span data-on="1">Matching category IDs</span><span data-on="2">Ready structure · import in one go</span></p>
+    <table class="pl-table">
+     <thead class="mono"><tr><th>Service</th><th>Category</th><th>ID</th><th class="num">Price</th></tr></thead>
+     <tbody>
+      <tr style="--i:0"><td>Therapist consultation</td><td>Consultations</td><td class="id"><i>—</i><em>#101</em></td><td class="num">1 200</td></tr>
+      <tr style="--i:1"><td>Cardiologist consultation</td><td>Consultations</td><td class="id"><i>—</i><em>#101</em></td><td class="num">2 500</td></tr>
+      <tr style="--i:2"><td>ECG</td><td>Diagnostics</td><td class="id"><i>—</i><em>#102</em></td><td class="num">900</td></tr>
+      <tr style="--i:3"><td>Abdominal ultrasound</td><td>Diagnostics</td><td class="id"><i>—</i><em>#102</em></td><td class="num">3 400</td></tr>
+      <tr style="--i:4"><td>Complete blood count</td><td>Lab tests</td><td class="id"><i>—</i><em>#103</em></td><td class="num">450</td></tr>
+      <tr style="--i:5"><td>Biochemistry panel</td><td>Lab tests</td><td class="id"><i>—</i><em>#103</em></td><td class="num">2 000</td></tr>
+     </tbody>
+    </table>
+    <div class="pl-tree" data-on="2">
+     <div class="grp" style="--i:0"><p><span>Consultations</span><b class="mono">#101</b></p><ul><li><span>Therapist consultation</span><span class="num">1 200</span></li><li><span>Cardiologist consultation</span><span class="num">2 500</span></li></ul></div>
+     <div class="grp" style="--i:1"><p><span>Diagnostics</span><b class="mono">#102</b></p><ul><li><span>ECG</span><span class="num">900</span></li><li><span>Abdominal ultrasound</span><span class="num">3 400</span></li></ul></div>
+     <div class="grp" style="--i:2"><p><span>Lab tests</span><b class="mono">#103</b></p><ul><li><span>Complete blood count</span><span class="num">450</span></li><li><span>Biochemistry panel</span><span class="num">2 000</span></li></ul></div>
     </div>
-    <dl class="case__text" data-reveal>
-     <div><dt class="mono">Problem</dt><dd>Job feeds are noisy. Many vacancies with “AI” in the title are not about AI or do not fit my level, and reading every one by hand takes time each day.</dd></div>
-     <div><dt class="mono">What I built</dt><dd>An n8n workflow that runs every morning at 9:00. It reads the Habr Career RSS feed, drops non-AI titles with a regular expression and skips links it has seen. The DeepSeek API then turns each vacancy into JSON: AI role or not, level, skills, remote work, a 0–100 match score, what I am missing and why.</dd></div>
-     <div><dt class="mono">Result</dt><dd>On one run: 49 vacancies in the feed, 23 after the title filter, 4 matches scoring 30 or more. Under one cent per run by my estimate, because a cheap rule removes half the feed before the paid model sees it.</dd></div>
-     <div><dt class="mono">What I learned</dt><dd>A field description is a prompt: the model does exactly what it says, and “never guess” stops it inventing details. Green checkmarks do not mean the answer is right, so I check results by eye. Keys stay in n8n credentials.</dd></div>
-    </dl>
-    <p class="case__foot" data-reveal>November 2026 · runs locally in Docker · next: label 50 vacancies by hand to measure how accurate the selection is.</p>
    </div>
-  </article>
+   <div class="demo__steps mono" style="--n:3"><button type="button" aria-pressed="true"><span>01</span>Excel file</button><button type="button" aria-pressed="false"><span>02</span>Match IDs</button><button type="button" aria-pressed="false"><span>03</span>Ready structure</button></div>
+  </div>
+  <dl class="case__text">
+   <div><dt class="mono">Problem</dt><dd>Importing a price list meant copying every category ID by hand into each service, so the system knew where to load it. It took a long time and was easy to get wrong.</dd></div>
+   <div><dt class="mono">What I built</dt><dd>A tool that takes the clinic's Excel file and returns a ready structure: categories, the services inside each one and their prices, with the IDs already matched.</dd></div>
+   <div><dt class="mono">Result</dt><dd>A price list that imports in one go. A job that took about 2 hours now takes 10–15 minutes.</dd></div>
+  </dl>
+  <p class="case__foot"><a class="btn" href="https://github.com/MrSSStrange/price-list-importer" target="_blank" rel="noopener">Demo rebuild on GitHub <span aria-hidden="true">↗</span></a><span>Clean rebuild with synthetic files and a test report. The original tool is not public; the services in this demo are examples.</span></p>
+ </div>
+</dialog>
 
-  <article class="case" aria-labelledby="price-title">
-   <div class="case__side" data-reveal>
-    <p class="case__n mono">02 / 03 · At work</p>
-    <h3 class="case__title" id="price-title">Price list import</h3>
-    <p class="case__metric"><b>2 h</b>→ <b>10–15</b>min</p>
-    <p class="case__sub">per price list, with no manual ID copying</p>
-    <ul class="tags mono"><li>Python</li><li>Excel</li><li>Automation</li></ul>
-   </div>
-   <div class="case__main">
-    <div class="demo demo--price" data-demo data-step="0" data-reveal role="group" aria-label="Demo of the price list importer">
-     <div class="demo__bar mono"><span>price-list-importer · python</span><span class="demo__count" aria-live="polite">Step 1/3</span></div>
-     <div class="demo__screen">
-      <p class="demo__head"><span data-on="0">price.xlsx · 6 services, no IDs</span><span data-on="1">Matching category IDs</span><span data-on="2">Ready structure · import in one go</span></p>
-      <table class="pl-table">
-       <thead class="mono"><tr><th>Service</th><th>Category</th><th>ID</th><th class="num">Price</th></tr></thead>
-       <tbody>
-        <tr style="--i:0"><td>Therapist consultation</td><td>Consultations</td><td class="id"><i>—</i><em>#101</em></td><td class="num">1 200</td></tr>
-        <tr style="--i:1"><td>Cardiologist consultation</td><td>Consultations</td><td class="id"><i>—</i><em>#101</em></td><td class="num">2 500</td></tr>
-        <tr style="--i:2"><td>ECG</td><td>Diagnostics</td><td class="id"><i>—</i><em>#102</em></td><td class="num">900</td></tr>
-        <tr style="--i:3"><td>Abdominal ultrasound</td><td>Diagnostics</td><td class="id"><i>—</i><em>#102</em></td><td class="num">3 400</td></tr>
-        <tr style="--i:4"><td>Complete blood count</td><td>Lab tests</td><td class="id"><i>—</i><em>#103</em></td><td class="num">450</td></tr>
-        <tr style="--i:5"><td>Biochemistry panel</td><td>Lab tests</td><td class="id"><i>—</i><em>#103</em></td><td class="num">2 000</td></tr>
-       </tbody>
-      </table>
-      <div class="pl-tree" data-on="2">
-       <div class="grp" style="--i:0"><p><span>Consultations</span><b class="mono">#101</b></p><ul><li><span>Therapist consultation</span><span class="num">1 200</span></li><li><span>Cardiologist consultation</span><span class="num">2 500</span></li></ul></div>
-       <div class="grp" style="--i:1"><p><span>Diagnostics</span><b class="mono">#102</b></p><ul><li><span>ECG</span><span class="num">900</span></li><li><span>Abdominal ultrasound</span><span class="num">3 400</span></li></ul></div>
-       <div class="grp" style="--i:2"><p><span>Lab tests</span><b class="mono">#103</b></p><ul><li><span>Complete blood count</span><span class="num">450</span></li><li><span>Biochemistry panel</span><span class="num">2 000</span></li></ul></div>
-      </div>
+<dialog class="case" id="case-docs" aria-labelledby="case-docs-title">
+ <div class="case__bar mono"><span id="case-docs-title">03 · Document import</span><button type="button" data-close>Close ×</button></div>
+ <div class="case__body">
+  <div class="demo demo--doc" data-demo data-step="0" role="group" aria-label="Demo of the Word to JSON document importer">
+   <div class="demo__bar mono"><span>doc-import · python</span><span class="demo__count" aria-live="polite">Step 1/4</span></div>
+   <div class="demo__screen">
+    <p class="demo__head"><span data-on="0">protocol.docx · finished document</span><span data-on="1">Reading blocks</span><span data-on="2">JSON for the system</span><span data-on="3">Imported · nothing rebuilt by hand</span></p>
+    <div class="dc">
+     <div class="dc-page">
+      <div class="blk blk--h" style="--i:0"><i style="width:62%"></i><em class="mono" data-on="1 2 3">heading</em></div>
+      <div class="blk" style="--i:1"><i style="width:92%"></i><i style="width:86%"></i><i style="width:58%"></i><em class="mono" data-on="1 2 3">text</em></div>
+      <div class="blk blk--t" style="--i:2"><b></b><b></b><b></b><b></b><b></b><b></b><em class="mono" data-on="1 2 3">table</em></div>
+      <div class="blk" style="--i:3"><i style="width:88%"></i><i style="width:40%"></i><em class="mono" data-on="1 2 3">text</em></div>
+      <span class="dc-scan" data-on="1"></span>
      </div>
-     <div class="demo__steps mono" style="--n:3"><button type="button" aria-pressed="true"><span>01</span>Excel file</button><button type="button" aria-pressed="false"><span>02</span>Match IDs</button><button type="button" aria-pressed="false"><span>03</span>Ready structure</button></div>
-    </div>
-    <dl class="case__text" data-reveal>
-     <div><dt class="mono">Problem</dt><dd>Importing a price list meant copying every category ID by hand into each service, so the system knew where to load it. It took a long time and was easy to get wrong.</dd></div>
-     <div><dt class="mono">What I built</dt><dd>A tool that takes the clinic's Excel file and returns a ready structure: categories, the services inside each one and their prices, with the IDs already matched.</dd></div>
-     <div><dt class="mono">Result</dt><dd>A price list that imports in one go. A job that took about 2 hours now takes 10–15 minutes.</dd></div>
-    </dl>
-    <p class="case__foot" data-reveal><a class="btn" href="https://github.com/MrSSStrange/price-list-importer" target="_blank" rel="noopener">Demo rebuild on GitHub <span aria-hidden="true">↗</span></a><span>Clean rebuild with synthetic files and a test report. The original tool is not public; the services in this demo are examples.</span></p>
-   </div>
-  </article>
-
-  <article class="case" aria-labelledby="doc-title">
-   <div class="case__side" data-reveal>
-    <p class="case__n mono">03 / 03 · At work</p>
-    <h3 class="case__title" id="doc-title">Document import</h3>
-    <p class="case__metric"><b>40–50</b>→ <b>~10</b>min</p>
-    <p class="case__sub">per medical document, no rebuilding by hand</p>
-    <ul class="tags mono"><li>Python</li><li>Word</li><li>JSON</li></ul>
-   </div>
-   <div class="case__main">
-    <div class="demo demo--doc" data-demo data-step="0" data-reveal role="group" aria-label="Demo of the Word to JSON document importer">
-     <div class="demo__bar mono"><span>doc-import · python</span><span class="demo__count" aria-live="polite">Step 1/4</span></div>
-     <div class="demo__screen">
-      <p class="demo__head"><span data-on="0">protocol.docx · finished document</span><span data-on="1">Reading blocks</span><span data-on="2">JSON for the system</span><span data-on="3">Imported · nothing rebuilt by hand</span></p>
-      <div class="dc">
-       <div class="dc-page">
-        <div class="blk blk--h" style="--i:0"><i style="width:62%"></i><em class="mono" data-on="1 2 3">heading</em></div>
-        <div class="blk" style="--i:1"><i style="width:92%"></i><i style="width:86%"></i><i style="width:58%"></i><em class="mono" data-on="1 2 3">text</em></div>
-        <div class="blk blk--t" style="--i:2"><b></b><b></b><b></b><b></b><b></b><b></b><em class="mono" data-on="1 2 3">table</em></div>
-        <div class="blk" style="--i:3"><i style="width:88%"></i><i style="width:40%"></i><em class="mono" data-on="1 2 3">text</em></div>
-        <span class="dc-scan" data-on="1"></span>
-       </div>
-       <pre class="dc-json mono" data-on="2 3"><span style="--i:0">{</span>
+     <pre class="dc-json mono" data-on="2 3"><span style="--i:0">{</span>
 <span style="--i:1">  "title": "Protocol",</span>
 <span style="--i:2">  "blocks": [</span>
 <span style="--i:3">    { "type": "heading" },</span>
@@ -191,75 +251,18 @@
 <span style="--i:6">    { "type": "text" }</span>
 <span style="--i:7">  ]</span>
 <span style="--i:8">}</span></pre>
-       <p class="dc-done" data-on="3"><span aria-hidden="true">✓</span> Document ready</p>
-      </div>
-     </div>
-     <div class="demo__steps mono" style="--n:4"><button type="button" aria-pressed="true"><span>01</span>Word file</button><button type="button" aria-pressed="false"><span>02</span>Read blocks</button><button type="button" aria-pressed="false"><span>03</span>JSON</button><button type="button" aria-pressed="false"><span>04</span>Imported</button></div>
+     <p class="dc-done" data-on="3"><span aria-hidden="true">✓</span> Document ready</p>
     </div>
-    <dl class="case__text" data-reveal>
-     <div><dt class="mono">Problem</dt><dd>Each document was assembled by hand in a constructor, block by block, to match how the Word file looked.</dd></div>
-     <div><dt class="mono">What I built</dt><dd>A tool that takes a finished Word file and returns JSON the system can import straight away.</dd></div>
-     <div><dt class="mono">Result</dt><dd>The complete document appears right after import. Per document, about 40–50 minutes became about 10.</dd></div>
-    </dl>
    </div>
-  </article>
-
- </div>
-</section>
-
-<section class="sec" id="about" aria-labelledby="about-title">
- <div class="sec__head wrap">
-  <p class="label mono"><b>02</b><span data-decode>About</span></p>
-  <h2 class="sec__title" id="about-title"><span class="line"><span style="--i:0">Support lead.</span></span><span class="line"><span style="--i:1" class="dim">Automation builder.</span></span></h2>
- </div>
- <div class="about wrap">
-  <figure class="about__fig" data-reveal>
-   <canvas id="portrait" data-src="assets/portrait.png" role="img" aria-label="Portrait of Ernest Muzafarov, printed as a black-and-white halftone"></canvas>
-   <figcaption class="mono"><span data-decode>Fig. 03</span><span>Ernest, in 1-bit</span></figcaption>
-  </figure>
-  <div class="about__body">
-   <p class="statement" data-reveal>I lead the technical support team for a medical information system at Giasoft: incidents, logs, PostgreSQL, APIs, rolling the system out to clinics and training the people who use it. That is where my automation started. Every tool on this page came from hours lost to the same steps. Now I am moving toward AI engineering: calling models through APIs, getting structured output and learning to measure whether the result is right.</p>
-   <h3 class="about__h mono" data-reveal>Experience</h3>
-   <ol class="jobs">{{EXPERIENCE}}</ol>
-   <dl class="facts" data-reveal>{{FACTS}}</dl>
+   <div class="demo__steps mono" style="--n:4"><button type="button" aria-pressed="true"><span>01</span>Word file</button><button type="button" aria-pressed="false"><span>02</span>Read blocks</button><button type="button" aria-pressed="false"><span>03</span>JSON</button><button type="button" aria-pressed="false"><span>04</span>Imported</button></div>
   </div>
+  <dl class="case__text">
+   <div><dt class="mono">Problem</dt><dd>Each document was assembled by hand in a constructor, block by block, to match how the Word file looked.</dd></div>
+   <div><dt class="mono">What I built</dt><dd>A tool that takes a finished Word file and returns JSON the system can import straight away.</dd></div>
+   <div><dt class="mono">Result</dt><dd>The complete document appears right after import. Per document, about 40–50 minutes became about 10.</dd></div>
+  </dl>
  </div>
-</section>
-
-<section class="sec" id="skills" aria-labelledby="skills-title">
- <div class="sec__head wrap">
-  <p class="label mono"><b>03</b><span data-decode>Skills</span></p>
-  <h2 class="sec__title" id="skills-title"><span class="line"><span style="--i:0">What I</span></span><span class="line"><span style="--i:1" class="dim">work with.</span></span></h2>
-  <p class="sec__aside" data-reveal>Grouped by how well I know each one, not by how impressive it sounds.</p>
- </div>
- <div class="skills wrap">{{SKILLS}}</div>
-</section>
-
-<section class="sec" id="learning" aria-labelledby="learning-title">
- <div class="sec__head wrap">
-  <p class="label mono"><b>04</b><span data-decode>Learning</span></p>
-  <h2 class="sec__title" id="learning-title"><span class="line"><span style="--i:0">Courses,</span></span><span class="line"><span style="--i:1" class="dim">verified.</span></span></h2>
- </div>
- <div class="certs wrap">{{CERTS}}</div>
-</section>
-
-<section class="contact" id="contact" aria-labelledby="contact-title">
- <div class="wrap">
-  <p class="label mono"><b>05</b><span data-decode>Contact</span></p>
-  <h2 class="contact__title" id="contact-title"><span class="line"><span style="--i:0">Let's talk.</span></span></h2>
-  <p class="contact__lead" data-reveal>Open to AI and automation roles. The fastest way to reach me is Telegram.</p>
-  <ul class="links">
-   <li data-reveal style="--d:0ms"><a class="link" href="https://t.me/ErnestKzn" target="_blank" rel="noopener"><span class="mono">Telegram</span><span class="link__v">@ErnestKzn</span><span class="link__a" aria-hidden="true">↗</span></a></li>
-   <li data-reveal style="--d:60ms"><a class="link" href="mailto:mega.ernest13@gmail.com"><span class="mono">Email</span><span class="link__v">mega.ernest13@gmail.com</span><span class="link__a" aria-hidden="true">→</span></a></li>
-   <li data-reveal style="--d:120ms"><a class="link" href="https://github.com/MrSSStrange" target="_blank" rel="noopener"><span class="mono">GitHub</span><span class="link__v">MrSSStrange</span><span class="link__a" aria-hidden="true">↗</span></a></li>
-   <li data-reveal style="--d:180ms"><a class="link" href="https://www.linkedin.com/in/ernest-muzafarov-919a323a2/" target="_blank" rel="noopener"><span class="mono">LinkedIn</span><span class="link__v">Ernest Muzafarov</span><span class="link__a" aria-hidden="true">↗</span></a></li>
-   <li data-reveal style="--d:240ms"><a class="link" href="Ernest-Muzafarov-CV.pdf" download="Ernest-Muzafarov-CV.pdf"><span class="mono">CV</span><span class="link__v">Download PDF</span><span class="link__a" aria-hidden="true">↓</span></a></li>
-  </ul>
- </div>
- <footer class="foot wrap mono"><span>© 2026 Ernest Muzafarov</span><span>Built from scratch: HTML, CSS, JavaScript</span><a href="#top">Back to top ↑</a></footer>
-</section>
-
-</main>
+</dialog>
 
 <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
  <div class="viewer__bar mono">
