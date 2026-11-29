@@ -42,7 +42,7 @@ def main():
         if tree == git('rev-parse', parent + '^{tree}'):
             print(json.dumps({'status': 'unchanged', 'commit': parent, 'source': source}))
             return
-        commit = git('commit-tree', tree, '-p', parent, input='Deploy GSAP portfolio from ' + source[:12] + '\n', env=env)
+        commit = git('commit-tree', tree, '-p', parent, input='Deploy portfolio from ' + source[:12] + '\n', env=env)
     git('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential',
         'push', 'origin', commit + ':refs/heads/gh-pages')
     print(json.dumps({'status': 'pushed', 'commit': commit, 'source': source,

@@ -1,79 +1,84 @@
 # DESIGN.md — ernestmuzafarov.tech
 
-Single source of truth for the site's look. If `src/theme.css` drifts from this file, this file wins.
+Single source of truth for the site's look. If `src/style.css` or `src/main.js` drift from this file, this file wins.
 
 ## Discovery
 
-- **Artifact:** personal portfolio / brand site with embedded product demos.
-- **Audience:** recruiters and hiring managers for AI / automation roles; peers.
-- **Primary actions:** open or download the CV; write on Telegram.
+- **Artifact:** personal portfolio with embedded, interactive project demos.
+- **Audience:** recruiters and hiring managers for AI / automation roles.
+- **Primary actions:** open the CV; write on Telegram.
 - **Positioning:** technical, early-career, honest — proof over claims.
 - **Adjectives:** precise, honest, calm, confident, engineered.
 - **Essence:** monochrome technical editorial.
+- **Structure (kept tight on purpose):** hero → 01 Work (3 cases) → 02 About + experience → 03 Skills → 04 Learning → 05 Contact.
 
 ## Aesthetic commitment
 
-Black editorial: near-black page, off-white type, hierarchy from size, weight and gray steps only. A strict grid of 1px rules, mono labels for metadata, large mixed-case grotesk headings. No colour accent; emphasis is inversion (off-white fill, black text).
+A black newspaper: near-black page, off-white type, a 12-column grid drawn with 1px rules, sharp corners, mono metadata, huge tight grotesk headlines. No hue anywhere; emphasis is inversion (off-white fill, black text). The page ends on an inverted paper-coloured Contact section.
 
-**Signature move:** a 1-bit ordered-dither sphere in the hero (Bayer 4×4, square pixels) whose light follows the cursor and idles in a slow orbit when the cursor is still. Supporting motif: every section label draws its own rule, and headings rise line by line from under a mask.
+**Signature move — "Noise in, structure out."** Fig. 01 in the hero is a 1-bit field of random pixels. A scan line sweeps across it; behind the line, and under the cursor, the noise is ordered-dithered (Bayer 4×4) into clean table rows. It is the site's thesis drawn as pixels: the three tools on the page do exactly this to feeds, price lists and documents. Fig. 02 repeats the 1-bit language: the portrait is printed as a halftone that "develops" top to bottom.
 
 ## Typography
 
-| Role | Face | Notes |
+| Role | Face | Use |
 | --- | --- | --- |
-| Display + body | Host Grotesk 300–800 (Google Fonts) | Headings 600, tracking −0.045…−0.06em, line-height 0.88–0.95, mixed case |
-| Labels, meta, buttons | IBM Plex Mono 400/500 | 11–12px, uppercase, tracking 0.06em |
+| Display + text | Schibsted Grotesk 400–800 (a grotesk drawn for newspapers) | Headlines 600–700, tracking −0.05…−0.07em, line-height 0.82–0.95 |
+| Metadata | Martian Mono, width 87.5%, 400/500 | 11px uppercase labels, figure captions, buttons, step names |
 
-Scale: hero `clamp(46px, 10.2vw, 184px)`; section h2 `clamp(40px, 6.3vw, 104px)`; contact h2 `clamp(52px, 11.5vw, 210px)`; project h3 `clamp(32px, 3.6vw, 58px)`; body 16–17px; labels 11–12px.
+Scale: name `clamp(56px, 11.6vw, 214px)`; contact `clamp(72px, 15vw, 260px)`; section h2 `clamp(44px, 6.8vw, 116px)`; case title `clamp(36px, 3.7vw, 60px)`; statement `clamp(21px, 2vw, 30px)`; body 15.5–17px; labels 11px.
 
-## Colour (tokens in `src/theme.css`)
+## Colour
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--bg` | `#0b0b0b` | page |
-| `--card` | `#131313` | surface (cards, dialogs) |
-| `--card2` | `#1a1a1a` | raised surface / hover |
-| `--fg` / `--g` | `#f2f1ee` | text, primary fill, focus ring |
-| `--soft` | `#bdbcb8` | body copy |
-| `--dim` | `#8c8c8a` | labels, meta |
-| `--mut` | `#626261` | second line of headings, de-emphasis (large text only) |
-| `--ln` / `--ln2` | `#ffffff1a` / `#ffffff33` | hairlines / stronger rules and borders |
+| `--ink` | `#0a0a0a` | page |
+| `--ink-2` / `--ink-3` | `#111` / `#191919` | demo surfaces / pressed step |
+| `--paper` | `#edece8` | inverted section, halftone paper, primary fill |
+| `--fg` | `#edece8` | text |
+| `--fg-2` | `#b5b4af` | body copy |
+| `--fg-3` | `#8a8984` | labels, meta |
+| `--fg-4` | `#5e5d59` | second line of headings (large text only) |
+| `--rule` / `--rule-2` | 13% / 28% off-white | hairlines / stronger rules and borders |
 
-All legacy colours in `src/*.css` and `src/app.js` were converted to their luminance-equivalent gray; the former green accent maps to `--fg`. Logos and certificate previews are shown in grayscale. Success/failure inside demos is carried by glyphs (✓ ✕) and fill, never by hue.
+Inside `.contact` the rule tokens flip to ink at the same opacities. Certificate images are grayscale until hovered. Success inside demos is fill + glyph (✓, struck-through text), never hue.
 
 ## Shape, depth, spacing
 
-- Radii: `--r1: 4px` (buttons, tags), `--r2: 10px` (cards, dialogs); 6–8px only for nested media inside cards.
-- Depth: 1px borders and surface steps; no drop shadows, no glows.
-- Spacing: sections 110–150px vertical; 4% page gutter; content max 1400px.
+- Radius: `--r: 3px` for buttons, tags, demos; everything else is square.
+- Depth: 1px borders and two surface steps only. No shadows, no glows, no blur.
+- Grid: 12 columns, 16px gap, gutter `clamp(16px, 4vw, 56px)`, max width 1440px. Sections open with `clamp(110px, 13vw, 200px)` of space.
 
 ## Components
 
-- **Buttons (`.pill`):** mono uppercase, 44px min height, 1px border. Primary (`.p`) is filled off-white; hover inverts. Email link keeps its case.
-- **Section label (`.k`):** `(NN)` counter + text + rule that scales in (`--kx`).
-- **Project card (`.pr`):** demo stage left, text right; tags as mono chips; dt labels in mono.
-- **Navigation:** mono links with a 1px underline that grows on hover; mobile menu is a two-column panel.
+- **Button `.btn`:** mono, 44px min height, 1px border; `.btn--solid` is filled. Hover inverts.
+- **Section label `.label`:** `NN` + name + a rule that draws in.
+- **Case:** sticky side column (number, title, metric, tags) + main column (demo, four-part text, footnote).
+- **Demo:** title bar with live step count, a stage whose state is `data-step`, a step bar of buttons (`aria-pressed`). Plays while ≥40% visible, the active step shows a progress line, clicking a step holds it for 12s.
+- **Contact link row:** label / value / arrow; hover fills the row with ink from the bottom.
+- **Certificate viewer:** native `<dialog>`, tabs for original and English translation, focus returns to the opener.
 
-## Motion (GSAP + ScrollTrigger)
+## Motion
 
-- Easing: `expo.out` for reveals, `power3.inOut` for rules and wipes, `power3.out` for small settles. 0.2–0.35s for hover states.
-- Hero: sphere fades in, headline lines rise from masks, meta and the hero rule draw, then intro and buttons settle.
-- Sections: label rules draw; h2 lines rise; project demos wipe open top-to-bottom; portrait wipes up.
-- Kept from before: word-by-word scrub in About, pinned horizontal "Approach" track, floating preview on focus rows, timeline fill.
-- Removed: scroll-speed marquee, flying letters and cursor-repel on the hero, pulsing dots, orbiting/shining logo tiles.
-- `prefers-reduced-motion`: GSAP is skipped entirely, canvases render a still frame, transitions are off.
+No libraries. IntersectionObserver adds `.is-in`; CSS does the rest.
 
-## Accessibility
+- Easing: `cubic-bezier(.16,1,.3,1)` for reveals, `cubic-bezier(.65,0,.35,1)` for rules and the scan. Durations 0.18 / 0.45 / 0.9 / 1.25s.
+- Headlines rise line by line out of masks; labels draw their rule; blocks fade up 18px.
+- Reading-progress hairline uses CSS scroll-driven animation where supported (hidden elsewhere).
+- Canvases run only while on screen and the tab is visible.
+- `prefers-reduced-motion`: no transitions, no autoplay (demos show their last step, still clickable), the field draws a still frame that still answers the cursor, the portrait appears fully developed.
 
-Visible off-white focus ring; 44px targets; mixed-case headings keep their accessible text (`aria-label` on h1); `--mut` is used only for text ≥40px; reduced motion honoured.
+## Build
+
+`build.py` fills `src/index.html` from `src/profile.json` and `src/certificates.json`, copies `style.css`, `main.js`, three images and the CV into `dist/`. `deploy_github.py` publishes `dist/` to `gh-pages`. Regenerate the CV PDF with `build_cv.py` whenever the profile changes.
 
 ## Slop audit — 2026-11-29
 
-Artifact: portfolio. Positioning: technical, honest. Adjectives: precise, honest, calm, confident, engineered. Aesthetic: monochrome technical editorial. Type: Host Grotesk + IBM Plex Mono. Palette: neutral near-black / off-white, no hue. Signature: cursor-lit 1-bit dither sphere.
+Artifact: portfolio. Positioning: technical, honest. Adjectives: precise, honest, calm, confident, engineered. Aesthetic: monochrome technical editorial. Type: Schibsted Grotesk + Martian Mono. Palette: neutral ink / paper, no hue. Signature: Fig. 01 noise → structure field.
 
-- Pass: no Inter/Roboto as primary, no indigo/purple, no gradient text, no glassmorphism, no glows, no marquee, no pulsing status dots, buttons ranked by fill not colour, focus visible, reduced motion respected.
-- Known compromises: the theme overrides older stylesheets (`enhancements.css`, `ai-toolkit.css`) instead of replacing them; the AI-toolkit wire pulses still animate (they are small and pause off-screen).
+- Pass: no Inter/Roboto, no purple, no gradients, no glass, no glows, no marquee, no pulsing dots, no card grid of icons, buttons ranked by fill, tabular numerals in tables, square targets ≥44px, focus visible, reduced motion honoured, demos are real interactions rather than decoration.
+- Watch: `--fg-4` is below 4.5:1 and is reserved for headline second lines (≥44px).
 
 ## Changelog
 
-- 2026-11-29 — Black editorial redesign: tokens, type, monochrome conversion, dithered hero, mask reveals.
+- 2026-11-29 — Rebuilt from scratch: new structure, Schibsted Grotesk + Martian Mono, dependency-free JS, noise→structure hero, interactive step demos, halftone portrait, inverted contact.
+- 2026-11-29 — (superseded) Black editorial theme layered over the GSAP site.

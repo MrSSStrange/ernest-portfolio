@@ -1,125 +1,104 @@
+"""Build the site into dist/ from src/ and the CV data. No dependencies."""
 from pathlib import Path
-import base64
+import hashlib
 import html
 import json
 import re
 import shutil
 from cv_data import cv_source_digest
 
-
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 DIST = ROOT / 'dist'
-DIST.mkdir(exist_ok=True)
-(ROOT / 'review').mkdir(exist_ok=True)
+ASSETS = ['portrait.png', 'webdevCertificate.jpg', 'javascriptCertificate.jpg']
+CV = 'Ernest-Muzafarov-CV.pdf'
 
 
-def escape(value):
+def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def script_safe(value):
-    return re.sub(r'</script', r'<\\/script', value, flags=re.I)
+def dash(period):
+    return str(period).replace(' - ', ' — ')
 
 
-assets = {}
-for key, item in json.loads((ROOT / 'assets/manifest.json').read_text()).items():
-    encoded = base64.b64encode((ROOT / 'assets' / item['file']).read_bytes()).decode()
-    assets[key] = f"data:{item['mime']};base64,{encoded}"
+def years(period):
+    found = re.findall(r'\d{4}', period)
+    if not found:
+        return ''
+    return found[0] if found[0] == found[-1] else f'{found[0]}–{found[-1]}'
+
 
 profile = json.loads((SRC / 'profile.json').read_text())
 certificates = json.loads((SRC / 'certificates.json').read_text())
-articles = json.loads((SRC / 'articles.json').read_text())
-ai_tools = json.loads((SRC / 'ai-toolkit.json').read_text())
-assert [tool['name'] for tool in ai_tools] == profile['ai_tools'], 'AI toolkit and CV must list the same tools.'
-cv_source_hash = cv_source_digest(SRC / 'profile.json', SRC / 'certificates.json')
-assert (ROOT / 'assets/cv-source.sha256').read_text().strip() == cv_source_hash, 'CV PDF is out of date. Regenerate it with build_cv.py before building the site.'
+digest = cv_source_digest(SRC / 'profile.json', SRC / 'certificates.json')
+assert (ROOT / 'assets/cv-source.sha256').read_text().strip() == digest, \
+    'CV PDF is out of date. Regenerate it with build_cv.py before building the site.'
 
-cv = [f'<h2 id="cv-name">{escape(profile["name"])}</h2>',
-      f'<p class="cv-headline">{escape(profile["headline"])}</p>', '<div class="cv-contacts">']
-for key, label in [('email', profile['contacts']['email']), ('telegram', 'Telegram'), ('github', 'GitHub'), ('linkedin', 'LinkedIn')]:
-    value = profile['contacts'].get(key)
-    if value:
-        href = 'mailto:' + value if key == 'email' else value
-        cv.append(f'<a href="{escape(href)}" target="_blank" rel="noreferrer">{escape(label)}</a>')
-cv += ['</div>', '<h3>Profile</h3>', f'<p>{escape(profile["summary"])}</p>', '<h3>Skills</h3>']
-for group in profile['skill_groups']:
-    cv.append(f'<section class="cv-skill-group"><h4>{escape(group["level"])}</h4><ul class="cv-skills">' + ''.join(f'<li>{escape(s)}</li>' for s in group['skills']) + '</ul></section>')
-if profile.get('ai_tools'):
-    cv.append('<p class="cv-extra-skills"><b>AI tools:</b> ' + escape(' · '.join(profile['ai_tools'])) + '</p>')
-if profile.get('additional_skills'):
-    cv.append('<p class="cv-extra-skills"><b>Additional automation tools:</b> ' + escape(' · '.join(profile['additional_skills'])) + '</p>')
-cv.append('<h3>Experience</h3>')
-for job in profile['experience']:
-    cv += ['<section class="cv-job">', f'<h4>{escape(job["role"])}</h4>',
-           f'<p>{escape(job["company"])}</p>', f'<p class="cv-period">{escape(job["period"])}</p>']
-    if job.get('details'):
-        cv.append('<ul>' + ''.join(f'<li>{escape(d)}</li>' for d in job['details']) + '</ul>')
-    cv.append('</section>')
-cv.append('<h3>Selected automation work</h3>')
-for project in profile['projects']:
-    cv.append(f'<div class="cv-job"><h4>{escape(project["name"])}</h4><p>{escape(project["description"])}</p><p>{escape(project["result"])}</p></div>')
-cv.append('<h3>Education</h3>')
-for education in profile['education']:
-    cv.append(f'<div class="cv-job"><h4>{escape(education["qualification"])}</h4><p>{escape(education["institution"])}</p><p class="cv-period">{escape(education.get("period", ""))}</p></div>')
-if profile.get('languages'):
-    cv.append('<h3>Languages</h3><p>' + escape(' · '.join(profile['languages'])) + '</p>')
-cv.append('<h3>Certificates</h3><ul class="cv-certificates">')
-for certificate in certificates:
-    cv.append(f'<li><a href="{escape(certificate["verify"])}" target="_blank" rel="noreferrer">{escape(certificate["title"])}</a><br>{escape(certificate["instructor"])} · {escape(certificate["date"])} · {certificate["hours"]} hours</li>')
-cv.append('</ul>')
+# experience: the two current roles in full, the rest as one line
+jobs = []
+for n, job in enumerate(profile['experience'][:2]):
+    now = '<br><b>Now</b>' if 'present' in job['period'] else ''
+    items = ''.join(f'<li>{esc(d)}</li>' for d in job.get('details', []))
+    jobs.append(
+        f'<li class="job" data-reveal style="--d:{n * 80}ms"><p class="job__when mono">{esc(dash(job["period"]))}{now}</p>'
+        f'<div><h4>{esc(job["role"])}</h4><p class="job__org">{esc(job["company"])}</p>'
+        f'<ul class="job__list">{items}</ul></div></li>')
+earlier = ' · '.join(f'{esc(j["role"])}, {esc(j["company"])} ({years(j["period"])})' for j in profile['experience'][2:])
+edu = profile['education'][0]
+facts = (f'<dt class="mono">Earlier</dt><dd>{earlier}</dd>'
+         f'<dt class="mono">Education</dt><dd>{esc(edu["qualification"])}, {esc(edu["institution"])}, {esc(edu["period"])}</dd>'
+         f'<dt class="mono">Languages</dt><dd>{esc(" · ".join(profile.get("languages", [])))}</dd>')
 
-cards = []
-card_template = (SRC / 'certificate-card.html').read_text()
-for certificate in certificates:
-    card = card_template
-    for key in ['id', 'title', 'asset', 'recipient', 'instructor', 'iso_date', 'date', 'hours', 'number', 'verify']:
-        card = card.replace('__' + key.upper() + '__', escape(certificate[key]))
-    translation = (f'<button type="button" data-certificate="{escape(certificate["id"])}" data-certificate-mode="translation">Read in English ↗</button>' if certificate['translation'] else '')
-    cards.append(card.replace('__TRANSLATION_BUTTON__', translation))
-certificate_section = '<section class="certificates w" id="certificates"><p class="k">Verified course certificates</p><h2>Learning,<br><span class="gr">documented.</span></h2><div class="cert-grid cs">' + ''.join(cards) + '</div></section>'
+# skills: confidence groups, then tools
+columns = [(g['level'], g['skills'], '') for g in profile['skill_groups']]
+columns += [('AI assistants', profile.get('ai_tools', []), ' skill--soft'),
+            ('Automation tools', profile.get('additional_skills', []), ' skill--soft')]
+skills = ''.join(
+    f'<div class="skill{cls}" data-reveal style="--d:{(i % 4) * 70}ms"><h3 class="mono">{esc(title)}<span>{len(items):02}</span></h3>'
+    f'<ul>{"".join(f"<li>{esc(s)}</li>" for s in items)}</ul></div>'
+    for i, (title, items, cls) in enumerate(columns))
 
-page = (SRC / 'template.html').read_text()
-ai_cards = []
-for index, tool in enumerate(ai_tools):
-    ai_cards.append(f'<article class="ai-tool-cell" style="--i:{index}"><a class="ai-tool" href="{escape(tool["url"])}" target="_blank" rel="noopener noreferrer" aria-label="Open {escape(tool["name"])} (opens in a new tab)"><span class="ai-tool-index" aria-hidden="true">{index + 1:02}</span><span class="ai-tool-arrow" aria-hidden="true">↗</span><span class="ai-mark ai-mark--{tool["name"].lower()}"><img data-i="{escape(tool["asset"])}" alt="" width="56" height="56" loading="lazy"></span><span class="ai-tool-name">{escape(tool["name"])}</span><span class="ai-tool-maker">{escape(tool["maker"])}</span></a></article>')
-ai_section = (SRC / 'ai-toolkit.html').read_text().replace('__AI_TOOL_CARDS__', ''.join(ai_cards))
-page = page.replace('<section class="pj w" id="projects">', ai_section + '\n<section class="pj w" id="projects">', 1)
-page = page.replace('<a href="#about">About</a>', '<a href="#about">About</a><a href="#ai-stack">AI tools</a>', 1)
-page = re.sub(r'<div class="cs"><article class="cc">.*?</div></section>', '</section>' + certificate_section, page, count=1, flags=re.S)
-page = re.sub(r'<a class="pill" href="https://kazan\.hh\.ru/resume/[^\"]+"[^>]*>Resume on hh\.ru ↗</a>', '<a class="pill" href="#cv-dialog" data-open-cv>View CV ↗</a>', page)
-page = page.replace('<a href="#experience">Experience</a>', '<a href="#experience">Experience</a><a href="#certificates">Certificates</a>')
-page = page.replace('<nav>', '<nav id="site-nav" aria-label="Main navigation">', 1)
-page = page.replace('</nav></header>', '</nav><button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button></header>', 1)
-page = page.replace('ООО «Гиасофт»', 'Giasoft LLC')
-timeline = '<div class="tlv">' + ''.join(f'<article class="it{" cur" if n == 0 else ""}"><time>{escape(job["period"])}</time><div><h3>{escape(job["role"])}</h3><p>{escape(job["company"])}</p></div></article>' for n, job in enumerate(profile['experience'][:2])) + '</div>'
-page = re.sub(r'<div class="tlv">.*?</article></div>', lambda _: timeline, page, count=1, flags=re.S)
-page = page.replace('KNRTU-KAI, Kazan.</p>', 'KNRTU-KAI, Kazan, 2024.</p>')
-page = page.replace('<a class="pill" href="#cv-dialog" data-open-cv>View CV ↗</a>', '<a class="pill" href="#cv-dialog" data-open-cv>View CV ↗</a><a class="pill" href="Ernest-Muzafarov-CV.pdf" data-download-cv download="Ernest-Muzafarov-CV.pdf">Download CV ↓</a>')
-page = page.replace('</style>', (SRC / 'enhancements.css').read_text() + '\n' + (SRC / 'ai-toolkit.css').read_text() + '\n' + (SRC / 'theme.css').read_text() + '\n</style>', 1)
-page = page.replace('<script>\n__APP__', (SRC / 'dialogs.html').read_text().replace('__CV_CONTENT__', ''.join(cv)) + '\n<script>\n__APP__')
+# certificates
+cards, cert_data = [], []
+for i, c in enumerate(certificates):
+    image = f'assets/{c["asset"]}.jpg'
+    translation = (f'<button class="btn" type="button" data-cert="{esc(c["id"])}" data-mode="translation">English translation</button>'
+                   if c['translation'] else '')
+    cards.append(
+        f'<article class="cert" data-reveal style="--d:{i * 90}ms">'
+        f'<button class="cert__img" type="button" data-cert="{esc(c["id"])}" aria-label="Open certificate: {esc(c["title"])}">'
+        f'<img src="{image}" width="1600" height="1190" loading="lazy" alt="Udemy certificate: {esc(c["title"])}"></button>'
+        f'<div class="cert__meta"><p class="mono">Udemy · {c["hours"]} hours · <time datetime="{esc(c["iso_date"])}">{esc(c["date"])}</time></p>'
+        f'<h3>{esc(c["title"])}</h3><p class="cert__by">{esc(c["instructor"])}</p><p class="cert__no mono">{esc(c["number"])}</p>'
+        f'<div class="cert__actions"><button class="btn" type="button" data-cert="{esc(c["id"])}">View</button>{translation}'
+        f'<a class="btn" href="{esc(c["verify"])}" target="_blank" rel="noopener">Verify on Udemy <span aria-hidden="true">↗</span></a></div></div></article>')
+    cert_data.append({k: c[k] for k in ['id', 'title', 'recipient', 'instructor', 'date', 'hours', 'number', 'translation']} | {'image': image})
 
-app = (SRC / 'app.js').read_text()
-app = app.replace('__ASSETS__', json.dumps(assets, separators=(',', ':'))).replace('__ARTICLES__', json.dumps(articles, ensure_ascii=False, separators=(',', ':')))
-enhancements = (SRC / 'enhancements.js').read_text().replace('__CERTIFICATES__', json.dumps([{k: v for k, v in c.items() if k != 'original_title'} for c in certificates], ensure_ascii=False, separators=(',', ':')))
-full_app = app + '\n' + enhancements + '\n' + (SRC / 'ai-toolkit.js').read_text()
-page = page.replace('__APP__', script_safe(full_app))
-for library in ['gsap.min.js', 'ScrollTrigger.min.js']:
-    pattern = r'<script src="https://cdnjs\.cloudflare\.com/ajax/libs/gsap/3\.12\.5/' + re.escape(library) + r'"></script>'
-    page = re.sub(pattern, lambda _: '<script>' + script_safe((ROOT / 'vendor' / library).read_text()) + '</script>', page, count=1)
+css, js = (SRC / 'style.css').read_text(), (SRC / 'main.js').read_text()
+version = hashlib.sha256((css + js).encode()).hexdigest()[:10]
+page = (SRC / 'index.html').read_text()
+for key, value in {
+    'EXPERIENCE': ''.join(jobs), 'FACTS': facts, 'SKILLS': skills, 'CERTS': ''.join(cards),
+    'CERT_DATA': json.dumps(cert_data, ensure_ascii=False).replace('</', '<\\/'), 'VERSION': version,
+}.items():
+    page = page.replace('{{' + key + '}}', value)
+leftover = re.findall(r'\{\{[A-Z_]+\}\}', page)
+assert not leftover, f'Unfilled placeholders: {leftover}'
 
-assert '__APP__' not in page and '__ASSETS__' not in page
-assert not re.search(r'href=[\"\'][^\"\']*hh\.ru', page)
-assert len(re.findall(r'class="cc cert-card"', page)) == 2
-assert '2026-11-04' in page and '2026-05-06' not in page
-assert '</body></html>' in page
+DIST.mkdir(exist_ok=True)
+for old in DIST.iterdir():  # empty dist but keep the folder, so a running preview server survives
+    shutil.rmtree(old) if old.is_dir() else old.unlink()
+(DIST / 'assets').mkdir()
 (DIST / 'index.html').write_text(page)
-(ROOT / 'index.html').write_text(page)
-shutil.copy2(ROOT / 'assets/Ernest-Muzafarov-CV.pdf', DIST / 'Ernest-Muzafarov-CV.pdf')
+(DIST / 'style.css').write_text(css)
+(DIST / 'main.js').write_text(js)
+for name in ASSETS:
+    shutil.copy2(ROOT / 'assets' / name, DIST / 'assets' / name)
+shutil.copy2(ROOT / 'assets' / CV, DIST / CV)
+shutil.copy2(ROOT / 'assets' / CV, ROOT / CV)
 if (ROOT / 'CNAME').exists():
     shutil.copy2(ROOT / 'CNAME', DIST / 'CNAME')
 (DIST / '.nojekyll').touch()
-(ROOT / 'output/pdf').mkdir(parents=True, exist_ok=True)
-shutil.copy2(ROOT / 'assets/Ernest-Muzafarov-CV.pdf', ROOT / 'Ernest-Muzafarov-CV.pdf')
-(ROOT / 'review/app-check.js').write_text(full_app)
-print(json.dumps({'output': str(DIST / 'index.html'), 'bytes': len(page.encode()), 'certificates': len(certificates), 'articles': len(articles), 'hh_links': 0, 'cv_source_status': profile.get('_provenance', {}).get('hh_status')}))
+size = sum(p.stat().st_size for p in DIST.rglob('*') if p.is_file())
+print(json.dumps({'output': str(DIST), 'html_bytes': len(page.encode()), 'total_bytes': size, 'version': version}))
