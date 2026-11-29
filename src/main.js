@@ -7,14 +7,40 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 document.documentElement.classList.add('js');
 
+/* ---------- decode: mono labels resolve out of digital noise ---------- */
+const GLYPHS = '01<>/\\[]{}#*+=_';
+function decode(el, dur = 650) {
+  if (!el) return;
+  const text = el.dataset.text || (el.dataset.text = el.textContent);
+  if (RM.matches) { el.textContent = text; return; }
+  if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', text);
+  const start = performance.now();
+  const tick = now => {
+    const p = Math.min(1, (now - start) / dur);
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      out += ch === ' ' || i / text.length < p * 1.15 - .15 ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    }
+    el.textContent = p < 1 ? out : text;
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+window.decode = decode;
+
 /* ---------- reveals ---------- */
 const reveal = new IntersectionObserver(entries => entries.forEach(e => {
   if (!e.isIntersecting) return;
   e.target.classList.add('is-in');
+  $$('[data-decode]', e.target).forEach(n => decode(n));
   reveal.unobserve(e.target);
 }), { rootMargin: '0px 0px -10% 0px' });
-$$('[data-reveal], .sec__head, .contact').forEach(n => reveal.observe(n));
-requestAnimationFrame(() => requestAnimationFrame(() => $('.hero').classList.add('is-in')));
+$$('[data-reveal], .sec__head, .contact, .xl__panel').forEach(n => reveal.observe(n));
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  $('.hero').classList.add('is-in');
+  $$('.hero__meta [data-decode]').forEach((n, i) => setTimeout(() => decode(n, 800), 200 + i * 120));
+}));
 
 /* ---------- header: menu + current section ---------- */
 const bar = $('.bar'), menu = $('.bar__menu');
@@ -35,96 +61,7 @@ const navIO = new IntersectionObserver(entries => {
 }, { rootMargin: '-45% 0px -50% 0px' });
 navLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) navIO.observe(s); });
 
-/* ---------- a canvas that only runs while visible ---------- */
-function loop(canvas, frame) {
-  let raf = 0, visible = false;
-  const run = t => { frame(t); raf = requestAnimationFrame(run); };
-  const sync = () => {
-    cancelAnimationFrame(raf); raf = 0;
-    if (visible && !document.hidden && !RM.matches) raf = requestAnimationFrame(run);
-    else frame(performance.now());
-  };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(canvas);
-  document.addEventListener('visibilitychange', sync);
-  return sync;
-}
-
-/* ---------- Fig. 01: noise in, structure out ---------- */
-(function field() {
-  const c = $('#field'); if (!c) return;
-  const g = c.getContext('2d');
-  const ON = 0xffe8ecED, OFF = 0xff111111; // ABGR: #edece8 and #111
-  let cw = 0, ch = 0, img, px, noise, pat, sync;
-  let mx = -1e4, my = -1e4, lens = 0, lensTarget = 0;
-
-  function build() {
-    const r = c.getBoundingClientRect(), cell = r.width < 560 ? 3 : 4;
-    cw = Math.max(8, Math.round(r.width / cell)); ch = Math.max(8, Math.round(r.height / cell));
-    c.width = cw; c.height = ch;
-    img = g.createImageData(cw, ch); px = new Uint32Array(img.data.buffer);
-    noise = new Float32Array(cw * ch).map(() => Math.random());
-    pat = new Uint8Array(cw * ch);
-    // the structure: a header rule and records of [id] [text bar] [number]
-    const m = 4, rowH = 6, idW = 5, numW = 9;
-    const hash = k => { const s = Math.sin(k * 127.1) * 43758.5453; return s - Math.floor(s); };
-    for (let y = m; y < ch - m; y++) {
-      const row = Math.floor((y - m) / rowH), inRow = (y - m) % rowH;
-      for (let x = m; x < cw - m; x++) {
-        let on = 0;
-        if (row === 0) on = inRow < 3 && x < m + Math.floor(cw * .3) ? 1 : 0;
-        else if (row === 1) on = inRow === 0 ? 1 : 0;
-        else if (inRow < 2) {
-          const textEnd = m + idW + 3 + Math.floor((cw - 2 * m - idW - numW - 8) * (.25 + .7 * hash(row)));
-          const numStart = cw - m - Math.floor(numW * (.55 + .45 * hash(row + 99)));
-          on = (x < m + idW) || (x >= m + idW + 3 && x < textEnd) || (x >= numStart) ? 1 : 0;
-        }
-        pat[y * cw + x] = on;
-      }
-    }
-  }
-
-  function frame(t) {
-    if (!cw) return;
-    const ts = t / 1000, period = 7.5;
-    const sweep = ((ts % period) / period * 1.35 - .15) * cw;           // scan line position
-    const trail = cw * .32;
-    lens += (lensTarget - lens) * .12;
-    const R = Math.min(cw, ch) * .3, cx = mx, cy = my;
-    // a little noise churn
-    for (let k = 0, n = (cw * ch) >> 6; k < n; k++) noise[(Math.random() * noise.length) | 0] = Math.random();
-    for (let y = 0; y < ch; y++) {
-      const by = (y & 3) << 2;
-      for (let x = 0; x < cw; x++) {
-        const i = y * cw + x;
-        let mix = 0;
-        if (x <= sweep) mix = Math.exp(-(sweep - x) / trail);
-        if (lens > .01) {
-          const d = Math.hypot(x - cx, (y - cy) * 1.1) / R;
-          if (d < 1.4) mix = Math.max(mix, Math.min(1, (1.4 - d) * 1.4) * lens);
-        }
-        let on;
-        if (Math.abs(x - sweep) < .8) on = (y & 1) === 0;
-        else on = BAYER[(x & 3) | by] < mix ? pat[i] : noise[i] < .085;
-        px[i] = on ? ON : OFF;
-      }
-    }
-    g.putImageData(img, 0, 0);
-  }
-
-  const point = e => {
-    const r = c.getBoundingClientRect();
-    mx = (e.clientX - r.left) / r.width * cw; my = (e.clientY - r.top) / r.height * ch;
-    lensTarget = 1;
-    if (RM.matches) { lens = 1; frame(performance.now()); }
-  };
-  c.addEventListener('pointermove', point);
-  c.addEventListener('pointerdown', point);
-  c.addEventListener('pointerleave', () => { lensTarget = 0; if (RM.matches) { lens = 0; frame(performance.now()); } });
-  new ResizeObserver(() => { build(); frame(RM.matches ? 4500 : performance.now()); }).observe(c);
-  sync = loop(c, t => frame(RM.matches ? 4500 : t));
-})();
-
-/* ---------- Fig. 02: the portrait as a 1-bit halftone ---------- */
+/* ---------- Fig. 03: the portrait as a 1-bit halftone ---------- */
 (function portrait() {
   const c = $('#portrait'); if (!c) return;
   const g = c.getContext('2d'), im = new Image();

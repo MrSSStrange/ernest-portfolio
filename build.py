@@ -75,8 +75,8 @@ for i, c in enumerate(certificates):
         f'<a class="btn" href="{esc(c["verify"])}" target="_blank" rel="noopener">Verify on Udemy <span aria-hidden="true">↗</span></a></div></div></article>')
     cert_data.append({k: c[k] for k in ['id', 'title', 'recipient', 'instructor', 'date', 'hours', 'number', 'translation']} | {'image': image})
 
-css, js = (SRC / 'style.css').read_text(), (SRC / 'main.js').read_text()
-version = hashlib.sha256((css + js).encode()).hexdigest()[:10]
+css, js, stack = (SRC / 'style.css').read_text(), (SRC / 'main.js').read_text(), (SRC / 'stack.js').read_text()
+version = hashlib.sha256((css + js + stack).encode()).hexdigest()[:10]
 page = (SRC / 'index.html').read_text()
 for key, value in {
     'EXPERIENCE': ''.join(jobs), 'FACTS': facts, 'SKILLS': skills, 'CERTS': ''.join(cards),
@@ -93,6 +93,9 @@ for old in DIST.iterdir():  # empty dist but keep the folder, so a running previ
 (DIST / 'index.html').write_text(page)
 (DIST / 'style.css').write_text(css)
 (DIST / 'main.js').write_text(js)
+(DIST / 'stack.js').write_text(stack)
+(DIST / 'vendor').mkdir()
+shutil.copy2(SRC / 'vendor' / 'three.js', DIST / 'vendor' / 'three.js')
 for name in ASSETS:
     shutil.copy2(ROOT / 'assets' / name, DIST / 'assets' / name)
 shutil.copy2(ROOT / 'assets' / CV, DIST / CV)

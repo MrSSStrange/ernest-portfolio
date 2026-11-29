@@ -80,12 +80,51 @@ ul,ol{padding:0;list-style:none}
 .lead b{font-weight:500;color:var(--fg)}
 .hero__actions{display:flex;flex-wrap:wrap;gap:8px}
 .hero__fig{grid-column:6/-1;display:flex;flex-direction:column;min-height:clamp(240px,40svh,520px)}
-.field{flex:1;width:100%;height:100%;min-height:240px;background:var(--ink-2);border:1px solid var(--rule);image-rendering:pixelated;touch-action:pan-y;cursor:crosshair}
+.hero__stage{position:relative;flex:1;min-height:240px;border:1px solid var(--rule);cursor:pointer;
+ background:linear-gradient(var(--rule),var(--rule)) 50% 0/1px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) 0 50%/100% 1px no-repeat}
+.stage::before,.stage::after{content:'';position:absolute;width:14px;height:14px;border:solid var(--fg-3);pointer-events:none}
+.stage::before{left:-1px;top:-1px;border-width:1px 0 0 1px}
+.stage::after{right:-1px;bottom:-1px;border-width:0 1px 1px 0}
+
+/* the WebGL canvas sits behind the page; the page stays transparent above it */
+.stack{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
+.stack.is-ready{opacity:1}
+main{position:relative;z-index:1}
+.no-webgl .hero__fig{display:none}
+.no-webgl .hero__intro{grid-column:1/span 7}
 .hero__fig figcaption,.about__fig figcaption{display:flex;justify-content:space-between;gap:16px;padding-top:10px;color:var(--fg-3)}
 figcaption span:first-child{white-space:nowrap}
 .hero__title{display:flex;flex-wrap:wrap;column-gap:.2em;margin-top:clamp(20px,3vw,40px);margin-bottom:clamp(14px,2vw,24px);
  font-size:clamp(56px,11.6vw,214px);font-weight:700;letter-spacing:-.065em;line-height:.82}
 .hero__title .line{padding-bottom:.16em;margin-bottom:-.16em;margin-left:-.04em}
+
+/* ---------- Fig. 02: the scout, exploded (pinned while you scroll) ---------- */
+.xl{position:relative;height:360vh}
+.xl__sticky{position:sticky;top:0;height:100svh;width:min(100% - 2*var(--gut),1440px);margin-inline:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--col-gap);align-items:center}
+.xl__stage{position:relative;grid-column:1/span 6;height:min(78svh,760px);cursor:pointer}
+.xl__lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.xl__lines polyline{fill:none;stroke:var(--rule-2);stroke-width:1;transition:stroke var(--t1)}
+.xl__lines rect{fill:var(--fg-3)}
+.xl__lines .on{stroke:var(--fg);fill:var(--fg)}
+.xl__lines polyline.on{fill:none}
+.xl__panel{grid-column:8/-1;position:relative}
+.xl__fig{display:flex;gap:14px;color:var(--fg-3);margin-bottom:22px}
+.xl__fig span:first-child{color:var(--fg)}
+.xl__title{font-size:clamp(40px,4.6vw,76px);font-weight:600;letter-spacing:-.05em;line-height:.92;margin-bottom:34px}
+.xl__list{border-top:1px solid var(--rule-2)}
+.xl__item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--rule);opacity:.22;transition:opacity var(--t2),background-color var(--t2)}
+.xl__item.is-on{opacity:.7}
+.xl__item.is-active{opacity:1}
+.xl__n{color:var(--fg-4)}
+.xl__name{color:var(--fg);font-size:12px}
+.xl__note{grid-column:2;color:var(--fg-2);font-size:14px}
+.xl__val{grid-column:3;grid-row:1/span 2;align-self:center;font-size:clamp(22px,2vw,30px);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.xl__hint{margin-top:18px;color:var(--fg-4)}
+.no-webgl .xl{height:auto}
+.no-webgl .xl__sticky{position:static;height:auto;padding-block:120px 0}
+.no-webgl .xl__stage,.no-webgl .xl__lines,.no-webgl .xl__hint{display:none}
+.no-webgl .xl__panel{grid-column:1/span 8}
+.no-webgl .xl__item{opacity:1}
 
 /* ---------- section scaffolding ---------- */
 .sec{padding-top:clamp(110px,13vw,200px)}
@@ -290,6 +329,17 @@ figcaption span:first-child{white-space:nowrap}
  .sec__title{grid-column:1/-1}
  .sec__aside{grid-column:1/-1;justify-self:start}
  .case__text{grid-template-columns:1fr}
+ .xl{height:320vh}
+ .xl__sticky{grid-template-columns:1fr;grid-template-rows:minmax(0,40svh) auto;align-content:start;gap:12px;padding-top:66px}
+ .xl__stage{grid-column:1;height:100%}
+ .xl__lines{display:none}
+ .xl__panel{grid-column:1}
+ .xl__title{font-size:clamp(32px,9vw,48px);margin-bottom:16px}
+ .xl__fig{margin-bottom:12px}
+ .xl__item{padding:6px 0}
+ .xl__val{font-size:22px}
+ .xl__note{display:none}
+ .xl__hint{display:none}
  .about__fig{grid-column:1/-1;position:static;max-width:420px}
  .about__body{grid-column:1/-1;margin-top:36px}
  .certs{grid-template-columns:1fr}

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=Martian+Mono:wdth,wght@87.5,400;87.5,500&display=swap">
 <link rel="stylesheet" href="style.css?v={{VERSION}}">
 <script src="main.js?v={{VERSION}}" defer></script>
+<script type="module" src="stack.js?v={{VERSION}}"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +35,7 @@
 
 <section class="hero" id="top" aria-labelledby="hero-title">
  <div class="hero__meta wrap mono">
-  <span>AI &amp; automation engineer</span><span>Kazan, Russia</span><span>Portfolio · 2026</span><span class="hero__status"><i aria-hidden="true"></i>Open to work</span>
+  <span data-decode>AI &amp; automation engineer</span><span data-decode>Kazan, Russia</span><span data-decode>Portfolio · 2026</span><span class="hero__status"><i aria-hidden="true"></i>Open to work</span>
  </div>
  <div class="hero__grid wrap">
   <div class="hero__intro">
@@ -45,16 +46,36 @@
    </div>
   </div>
   <figure class="hero__fig" data-reveal style="--d:250ms">
-   <canvas class="field" id="field" aria-hidden="true"></canvas>
-   <figcaption class="mono"><span>Fig. 01</span><span>Noise in, structure out. Move your cursor over the field.</span></figcaption>
+   <div class="hero__stage stage" role="img" aria-label="A 3D stack of six layers: noisy pixels on the top layer become four clean records on the bottom one"></div>
+   <figcaption class="mono"><span data-decode>Fig. 01</span><span>The vacancy scout, assembled. Noise on top, four answers at the bottom. Click to burst.</span></figcaption>
   </figure>
  </div>
  <h1 class="hero__title wrap" id="hero-title"><span class="line"><span style="--i:0">Ernest</span></span> <span class="line"><span style="--i:1">Muzafarov</span></span></h1>
 </section>
 
+<section class="xl" id="layers" aria-labelledby="xl-title">
+ <div class="xl__sticky">
+  <div class="xl__stage stage" aria-hidden="true"></div>
+  <svg class="xl__lines" aria-hidden="true"></svg>
+  <div class="xl__panel">
+   <p class="xl__fig mono"><span data-decode>Fig. 02</span><span>The scout, exploded</span></p>
+   <h2 class="xl__title" id="xl-title"><span class="line"><span style="--i:0">Six layers.</span></span><span class="line"><span style="--i:1" class="dim">49 in, 4 out.</span></span></h2>
+   <ol class="xl__list">
+    <li class="xl__item"><span class="xl__n mono">01</span><span class="xl__name mono">RSS feed</span><span class="xl__note">Habr Career, read every morning at 9:00</span><span class="xl__val">49</span></li>
+    <li class="xl__item"><span class="xl__n mono">02</span><span class="xl__name mono">Title filter</span><span class="xl__note">A regular expression keeps AI, ML, LLM</span><span class="xl__val">23</span></li>
+    <li class="xl__item"><span class="xl__n mono">03</span><span class="xl__name mono">Memory</span><span class="xl__note">Links seen on earlier runs are skipped</span><span class="xl__val">new</span></li>
+    <li class="xl__item"><span class="xl__n mono">04</span><span class="xl__name mono">DeepSeek</span><span class="xl__note">Each vacancy becomes structured JSON</span><span class="xl__val">JSON</span></li>
+    <li class="xl__item"><span class="xl__n mono">05</span><span class="xl__name mono">Score filter</span><span class="xl__note">AI role and a match score of 30 or more</span><span class="xl__val">4</span></li>
+    <li class="xl__item"><span class="xl__n mono">06</span><span class="xl__name mono">Telegram</span><span class="xl__note">Best first, one message per vacancy</span><span class="xl__val">4</span></li>
+   </ol>
+   <p class="xl__hint mono">Scroll to take it apart · click the stack to burst it</p>
+  </div>
+ </div>
+</section>
+
 <section class="sec" id="work" aria-labelledby="work-title">
  <div class="sec__head wrap">
-  <p class="label mono"><b>01</b>Selected work</p>
+  <p class="label mono"><b>01</b><span data-decode>Selected work</span></p>
   <h2 class="sec__title" id="work-title"><span class="line"><span style="--i:0">From noise</span></span><span class="line"><span style="--i:1" class="dim">to structure.</span></span></h2>
   <p class="sec__aside" data-reveal>Three tools from real work. Each demo plays on its own; click a step to look closer.</p>
  </div>
@@ -189,13 +210,13 @@
 
 <section class="sec" id="about" aria-labelledby="about-title">
  <div class="sec__head wrap">
-  <p class="label mono"><b>02</b>About</p>
+  <p class="label mono"><b>02</b><span data-decode>About</span></p>
   <h2 class="sec__title" id="about-title"><span class="line"><span style="--i:0">Support lead.</span></span><span class="line"><span style="--i:1" class="dim">Automation builder.</span></span></h2>
  </div>
  <div class="about wrap">
   <figure class="about__fig" data-reveal>
    <canvas id="portrait" data-src="assets/portrait.png" role="img" aria-label="Portrait of Ernest Muzafarov, printed as a black-and-white halftone"></canvas>
-   <figcaption class="mono"><span>Fig. 02</span><span>Ernest, in 1-bit</span></figcaption>
+   <figcaption class="mono"><span data-decode>Fig. 03</span><span>Ernest, in 1-bit</span></figcaption>
   </figure>
   <div class="about__body">
    <p class="statement" data-reveal>I lead the technical support team for a medical information system at Giasoft: incidents, logs, PostgreSQL, APIs, rolling the system out to clinics and training the people who use it. That is where my automation started. Every tool on this page came from hours lost to the same steps. Now I am moving toward AI engineering: calling models through APIs, getting structured output and learning to measure whether the result is right.</p>
@@ -208,7 +229,7 @@
 
 <section class="sec" id="skills" aria-labelledby="skills-title">
  <div class="sec__head wrap">
-  <p class="label mono"><b>03</b>Skills</p>
+  <p class="label mono"><b>03</b><span data-decode>Skills</span></p>
   <h2 class="sec__title" id="skills-title"><span class="line"><span style="--i:0">What I</span></span><span class="line"><span style="--i:1" class="dim">work with.</span></span></h2>
   <p class="sec__aside" data-reveal>Grouped by how well I know each one, not by how impressive it sounds.</p>
  </div>
@@ -217,7 +238,7 @@
 
 <section class="sec" id="learning" aria-labelledby="learning-title">
  <div class="sec__head wrap">
-  <p class="label mono"><b>04</b>Learning</p>
+  <p class="label mono"><b>04</b><span data-decode>Learning</span></p>
   <h2 class="sec__title" id="learning-title"><span class="line"><span style="--i:0">Courses,</span></span><span class="line"><span style="--i:1" class="dim">verified.</span></span></h2>
  </div>
  <div class="certs wrap">{{CERTS}}</div>
@@ -225,7 +246,7 @@
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
  <div class="wrap">
-  <p class="label mono"><b>05</b>Contact</p>
+  <p class="label mono"><b>05</b><span data-decode>Contact</span></p>
   <h2 class="contact__title" id="contact-title"><span class="line"><span style="--i:0">Let's talk.</span></span></h2>
   <p class="contact__lead" data-reveal>Open to AI and automation roles. The fastest way to reach me is Telegram.</p>
   <ul class="links">

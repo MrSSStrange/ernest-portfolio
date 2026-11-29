@@ -16,7 +16,9 @@ Single source of truth for the site's look. If `src/style.css` or `src/main.js` 
 
 A black newspaper: near-black page, off-white type, a 12-column grid drawn with 1px rules, sharp corners, mono metadata, huge tight grotesk headlines. No hue anywhere; emphasis is inversion (off-white fill, black text). The page ends on an inverted paper-coloured Contact section.
 
-**Signature move — "Noise in, structure out."** Fig. 01 in the hero is a 1-bit field of random pixels. A scan line sweeps across it; behind the line, and under the cursor, the noise is ordered-dithered (Bayer 4×4) into clean table rows. It is the site's thesis drawn as pixels: the three tools on the page do exactly this to feeds, price lists and documents. Fig. 02 repeats the 1-bit language: the portrait is printed as a halftone that "develops" top to bottom.
+**Signature move — the scout as an object.** Fig. 01 is a real-time WebGL stack of six black-chrome layers, one per stage of the vacancy scout (RSS → title filter → memory → DeepSeek → score filter → Telegram). Each layer's top is printed in 1-bit pixels, ordered-dithered (Bayer 4×4) from pure noise on top to four clean records at the bottom — "noise in, structure out" as a physical thing. It turns toward the cursor and bursts apart on click. As you scroll it travels out of the hero into Fig. 02, a pinned section where it comes apart layer by layer; each layer gets a leader line and a label that decodes out of digital noise, with the real counts (49 → 23 → 4). Fig. 03 repeats the 1-bit language: the portrait is printed as a halftone that develops top to bottom.
+
+Inspiration: the "one interactive object" idea of immersive product sites (Artefakt, Prisma, Soda on GetLayers), transposed to a portfolio — the object is the work itself, not decoration. Nothing is copied from those templates.
 
 ## Typography
 
@@ -78,7 +80,17 @@ Artifact: portfolio. Positioning: technical, honest. Adjectives: precise, honest
 - Pass: no Inter/Roboto, no purple, no gradients, no glass, no glows, no marquee, no pulsing dots, no card grid of icons, buttons ranked by fill, tabular numerals in tables, square targets ≥44px, focus visible, reduced motion honoured, demos are real interactions rather than decoration.
 - Watch: `--fg-4` is below 4.5:1 and is reserved for headline second lines (≥44px).
 
+## 3D notes
+
+- `src/stack.js` (ES module) + `src/vendor/three.js` (three.js r187, tree-shaken and minified with esbuild: core, RoomEnvironment, RoundedBoxGeometry; 139 KB gzipped).
+- One fixed full-viewport canvas behind `main`; the object is placed by measuring `.hero__stage` and `.xl__stage` every frame and interpolating between them.
+- Renders only while the hero or the pinned section is on screen and the tab is visible. Pixel ratio capped at 1.75.
+- Reduced motion: no idle sway or smoothing; frames render only on scroll, resize and pointer input.
+- No WebGL: `.no-webgl` hides the stages and shows the layer list as a plain section.
+
 ## Changelog
+
+- 2026-11-29 — Fig. 01 noise field replaced by the 3D scout stack; new pinned Fig. 02 "the scout, exploded"; decode effect on mono labels.
 
 - 2026-11-29 — Rebuilt from scratch: new structure, Schibsted Grotesk + Martian Mono, dependency-free JS, noise→structure hero, interactive step demos, halftone portrait, inverted contact.
 - 2026-11-29 — (superseded) Black editorial theme layered over the GSAP site.
