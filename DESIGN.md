@@ -16,7 +16,7 @@ Single source of truth for the site's look. If `src/style.css` or `src/main.js` 
 
 A black newspaper: near-black page, off-white type, a 12-column grid drawn with 1px rules, sharp corners, mono metadata, huge tight grotesk headlines. No hue anywhere; emphasis is inversion (off-white fill, black text). The page ends on an inverted paper-coloured Contact section.
 
-**Signature move — the scout as an object.** Fig. 01 is a real-time WebGL stack of six black-chrome layers, one per stage of the vacancy scout (RSS → title filter → memory → DeepSeek → score filter → Telegram). Each layer's top is printed in 1-bit pixels, ordered-dithered (Bayer 4×4) from pure noise on top to four clean records at the bottom — "noise in, structure out" as a physical thing. It turns toward the cursor and bursts apart on click. As you scroll it travels out of the hero into Fig. 02, a pinned section where it comes apart layer by layer; each layer gets a leader line and a label that decodes out of digital noise, with the real counts (49 → 23 → 4). Fig. 03 repeats the 1-bit language: the portrait is printed as a halftone that develops top to bottom.
+**Signature move — liquid chrome that calms down.** Fig. 01 is a real-time WebGL sphere of black liquid chrome. Its surface boils with simplex noise like a raw feed; where the cursor points it settles into a mirror, and a click stirs it. It reflects only a custom black studio with white strip lights, so it stays strictly monochrome. As you scroll it travels out of the hero into Fig. 02, a pinned section that walks through the six stages of the vacancy scout (RSS → title filter → memory → DeepSeek → score filter → Telegram); every stage lowers the noise, and after the last one (4 matches out of 49) it is a perfect black mirror sphere. Stage labels decode out of digital noise as they light up. Fig. 03 keeps a 1-bit language: the portrait is printed as a halftone that develops top to bottom.
 
 Inspiration: the "one interactive object" idea of immersive product sites (Artefakt, Prisma, Soda on GetLayers), transposed to a portfolio — the object is the work itself, not decoration. Nothing is copied from those templates.
 
@@ -82,7 +82,8 @@ Artifact: portfolio. Positioning: technical, honest. Adjectives: precise, honest
 
 ## 3D notes
 
-- `src/stack.js` (ES module) + `src/vendor/three.js` (three.js r187, tree-shaken and minified with esbuild: core, RoomEnvironment, RoundedBoxGeometry; 139 KB gzipped).
+- `src/stack.js` (ES module) + `src/vendor/three.js` (three.js r187, tree-shaken and minified with esbuild; 135 KB gzipped).
+- The sphere is an `IcosahedronGeometry(1.5, 72)` with `MeshPhysicalMaterial` (metalness 1, roughness .09); `onBeforeCompile` injects 3D simplex noise displacement and recomputes normals by finite differences. Noise amplitude per stage: .42 → .33 → .25 → .16 → .08 → .012.
 - One fixed full-viewport canvas behind `main`; the object is placed by measuring `.hero__stage` and `.xl__stage` every frame and interpolating between them.
 - Renders only while the hero or the pinned section is on screen and the tab is visible. Pixel ratio capped at 1.75.
 - Reduced motion: no idle sway or smoothing; frames render only on scroll, resize and pointer input.
@@ -90,6 +91,7 @@ Artifact: portfolio. Positioning: technical, honest. Adjectives: precise, honest
 
 ## Changelog
 
+- 2026-11-29 — The layer stack read as flat boards; replaced by liquid black chrome that calms stage by stage. Leader lines removed.
 - 2026-11-29 — Fig. 01 noise field replaced by the 3D scout stack; new pinned Fig. 02 "the scout, exploded"; decode effect on mono labels.
 
 - 2026-11-29 — Rebuilt from scratch: new structure, Schibsted Grotesk + Martian Mono, dependency-free JS, noise→structure hero, interactive step demos, halftone portrait, inverted contact.

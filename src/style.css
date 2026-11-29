@@ -102,11 +102,6 @@ figcaption span:first-child{white-space:nowrap}
 .xl{position:relative;height:360vh}
 .xl__sticky{position:sticky;top:0;height:100svh;width:min(100% - 2*var(--gut),1440px);margin-inline:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--col-gap);align-items:center}
 .xl__stage{position:relative;grid-column:1/span 6;height:min(78svh,760px);cursor:pointer}
-.xl__lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.xl__lines polyline{fill:none;stroke:var(--rule-2);stroke-width:1;transition:stroke var(--t1)}
-.xl__lines rect{fill:var(--fg-3)}
-.xl__lines .on{stroke:var(--fg);fill:var(--fg)}
-.xl__lines polyline.on{fill:none}
 .xl__panel{grid-column:8/-1;position:relative}
 .xl__fig{display:flex;gap:14px;color:var(--fg-3);margin-bottom:22px}
 .xl__fig span:first-child{color:var(--fg)}
@@ -122,7 +117,7 @@ figcaption span:first-child{white-space:nowrap}
 .xl__hint{margin-top:18px;color:var(--fg-4)}
 .no-webgl .xl{height:auto}
 .no-webgl .xl__sticky{position:static;height:auto;padding-block:120px 0}
-.no-webgl .xl__stage,.no-webgl .xl__lines,.no-webgl .xl__hint{display:none}
+.no-webgl .xl__stage,.no-webgl .xl__hint{display:none}
 .no-webgl .xl__panel{grid-column:1/span 8}
 .no-webgl .xl__item{opacity:1}
 
@@ -332,8 +327,7 @@ figcaption span:first-child{white-space:nowrap}
  .xl{height:320vh}
  .xl__sticky{grid-template-columns:1fr;grid-template-rows:minmax(0,40svh) auto;align-content:start;gap:12px;padding-top:66px}
  .xl__stage{grid-column:1;height:100%}
- .xl__lines{display:none}
- .xl__panel{grid-column:1}
+  .xl__panel{grid-column:1}
  .xl__title{font-size:clamp(32px,9vw,48px);margin-bottom:16px}
  .xl__fig{margin-bottom:12px}
  .xl__item{padding:6px 0}
