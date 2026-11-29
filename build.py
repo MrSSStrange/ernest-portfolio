@@ -44,8 +44,7 @@ for job in profile['experience'][:2]:
         f'<div><h3>{esc(job["role"])}</h3><p class="job__org">{esc(job["company"])}</p></div></li>')
 earlier = ' · '.join(f'{esc(j["role"])}, {esc(j["company"])} ({years(j["period"])})' for j in profile['experience'][2:])
 edu = profile['education'][0]
-facts = (f'<dt class="mono">Earlier</dt><dd>{earlier}</dd>'
-         f'<dt class="mono">Education</dt><dd>{esc(edu["qualification"])}, {esc(edu["institution"])}, {esc(edu["period"])}</dd>'
+facts = (f'<dt class="mono">Education</dt><dd>{esc(edu["qualification"])}, {esc(edu["institution"])}, {esc(edu["period"])}</dd>'
          f'<dt class="mono">Languages</dt><dd>{esc(" · ".join(profile.get("languages", [])))}</dd>')
 
 # skills: confidence groups, then tools

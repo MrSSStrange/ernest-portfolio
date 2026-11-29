@@ -19,12 +19,20 @@
 <script type="module" src="stack.js?v={{VERSION}}"></script>
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+ <div class="loader__inner wrap">
+  <p class="loader__top mono"><span>Ernest Muzafarov</span><span>Portfolio · 2026</span></p>
+  <p class="loader__n"><span class="loader__count">000</span></p>
+  <div class="loader__bar"><i></i></div>
+  <p class="loader__msg mono"><span>Sorting noise into structure</span><span class="loader__pct">0%</span></p>
+ </div>
+</div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="bar">
  <a class="bar__name" href="#top">Ernest Muzafarov</a>
  <nav class="bar__nav" id="nav" aria-label="Main">
-  <a href="#work">Work</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#learning">Learning</a><a href="#contact">Contact</a>
+  <a href="#work">Work</a><a href="#about">Path</a><a href="#skills">Skills</a><a href="#learning">Learning</a><a href="#contact">Contact</a>
  </nav>
  <a class="btn btn--solid bar__cv" href="Ernest-Muzafarov-CV.pdf" target="_blank" rel="noopener">CV <span aria-hidden="true">↗</span></a>
  <button class="bar__menu mono" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -36,12 +44,13 @@
   <li><a href="#work" data-go="1"><span>01</span><em>Vacancy scout</em></a></li>
   <li><a href="#price" data-go="2"><span>02</span><em>Price list import</em></a></li>
   <li><a href="#docs" data-go="3"><span>03</span><em>Document import</em></a></li>
-  <li><a href="#about" data-go="4"><span>04</span><em>About</em></a></li>
+  <li><a href="#about" data-go="4"><span>04</span><em>Path</em></a></li>
   <li><a href="#skills" data-go="5"><span>05</span><em>Skills</em></a></li>
   <li><a href="#learning" data-go="6"><span>06</span><em>Learning</em></a></li>
   <li><a href="#contact" data-go="7"><span>07</span><em>Contact</em></a></li>
  </ol>
 </nav>
+<p class="coords mono" aria-hidden="true"><span class="coords__x">x 0000</span><span class="coords__y">y 0000</span></p>
 <p class="now mono" aria-hidden="true"><b class="now__n">00</b><span class="now__t">Intro</span><i class="now__bar"><i></i></i></p>
 
 <main id="main" class="chapters">
@@ -49,7 +58,20 @@
 <!-- 00 · intro -->
 <section class="ch ch--hero" id="top" style="--len:150" aria-labelledby="hero-title">
  <div class="ch__panel"><div class="ch__inner wrap">
+  <figure class="hero__portrait">
+   <canvas id="portrait" data-src="assets/portrait.png" role="img" aria-label="Portrait of Ernest Muzafarov, printed as light dots; the cursor reveals the photograph underneath"></canvas>
+   <figcaption class="mono"><span>Fig. 00</span><span>Move the cursor over the print</span></figcaption>
+  </figure>
   <p class="hero__meta mono rv" style="--k:0"><span data-decode>AI &amp; automation engineer</span><span data-decode>Kazan, Russia</span><span class="hero__status"><i aria-hidden="true"></i>Open to work</span></p>
+  <aside class="hero__card rv" style="--k:2" aria-label="Right now">
+   <p class="mono hero__card-k">Now</p>
+   <p class="hero__role">Head of Technical Support<span>Giasoft · medical information system</span></p>
+   <dl class="stats">
+    <div><dt class="mono">Automation tools</dt><dd>3</dd></div>
+    <div><dt class="mono">Vacancies in → out</dt><dd>49<i>→</i>4</dd></div>
+    <div><dt class="mono">Price list import</dt><dd>2 h<i>→</i>15 m</dd></div>
+   </dl>
+  </aside>
   <h1 class="hero__title" id="hero-title"><span class="line"><span class="rv" style="--k:1">Ernest</span></span> <span class="line"><span class="rv" style="--k:2">Muzafarov</span></span></h1>
   <div class="hero__foot">
    <p class="lead rv" style="--k:3"><b>Early-career AI and automation engineer.</b> I lead technical support for a medical information system and build tools that turn messy, repetitive work into structured output a person can check.</p>
@@ -58,7 +80,6 @@
     <a class="btn" href="https://t.me/ErnestKzn" target="_blank" rel="noopener">Telegram <span aria-hidden="true">↗</span></a>
    </div>
   </div>
-  <p class="hint mono rv" style="--k:5">Scroll · the chrome follows your cursor · click to stir it</p>
  </div></div>
 </section>
 
@@ -87,6 +108,7 @@
   <p class="kicker mono rv" style="--k:0"><b>02 / 03</b><span data-decode>At work · medical information system</span></p>
   <h2 class="ch__title" id="price-title"><span class="line"><span class="rv" style="--k:1">Price list import</span></span></h2>
   <p class="metric rv" style="--k:2"><b>2 h</b> <span>→</span> <b>10–15</b> min</p>
+  <div class="bars rv" style="--k:3" aria-hidden="true"><p><span class="mono">Before</span><i style="--w:1"></i><b>~120 min</b></p><p><span class="mono">After</span><i style="--w:.11"></i><b>10–15 min</b></p></div>
   <p class="ch__text rv" style="--k:3">Importing a clinic's price list meant copying every category ID into each service by hand. Now a tool reads the Excel file and returns categories, services and prices with the IDs already matched.</p>
   <div class="ch__actions rv" style="--k:4"><button class="btn btn--solid" type="button" data-case="case-price">Details and demo <span aria-hidden="true">↗</span></button><a class="btn" href="https://github.com/MrSSStrange/price-list-importer" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
  </div></div></div>
@@ -98,25 +120,30 @@
   <p class="kicker mono rv" style="--k:0"><b>03 / 03</b><span data-decode>At work · medical documents</span></p>
   <h2 class="ch__title" id="doc-title"><span class="line"><span class="rv" style="--k:1">Document import</span></span></h2>
   <p class="metric rv" style="--k:2"><b>40–50</b> <span>→</span> <b>~10</b> min</p>
+  <div class="bars rv" style="--k:3" aria-hidden="true"><p><span class="mono">Before</span><i style="--w:1"></i><b>40–50 min</b></p><p><span class="mono">After</span><i style="--w:.22"></i><b>~10 min</b></p></div>
   <p class="ch__text rv" style="--k:3">Each document used to be rebuilt block by block in a constructor to match a Word file. Now a tool reads the finished Word file and returns JSON the system imports straight away.</p>
   <div class="ch__actions rv" style="--k:4"><button class="btn btn--solid" type="button" data-case="case-docs">Details and demo <span aria-hidden="true">↗</span></button><ul class="tags mono"><li>Python</li><li>Word</li><li>JSON</li></ul></div>
  </div></div></div>
 </section>
 
-<!-- 04 · about -->
-<section class="ch ch--about" id="about" style="--len:180" aria-labelledby="about-title">
+<!-- 04 · path -->
+<section class="ch ch--path" id="about" style="--len:280" data-steps="7" aria-labelledby="path-title">
  <div class="ch__panel"><div class="ch__inner wrap">
-  <figure class="about__fig rv" style="--k:0">
-   <canvas id="portrait" data-src="assets/portrait.png" role="img" aria-label="Portrait of Ernest Muzafarov, printed as a black-and-white halftone"></canvas>
-   <figcaption class="mono"><span>Fig. 04</span><span>Ernest, in 1-bit</span></figcaption>
-  </figure>
-  <div class="about__body">
-   <p class="kicker mono rv" style="--k:1"><b>04</b><span data-decode>About</span></p>
-   <h2 class="ch__title" id="about-title"><span class="line"><span class="rv" style="--k:2">Support lead.</span></span><span class="line"><span class="rv dim" style="--k:3">Automation builder.</span></span></h2>
-   <p class="statement rv" style="--k:4">I lead the technical support team for a medical information system at Giasoft: incidents, logs, PostgreSQL, APIs, rolling the system out to clinics and training the people who use it. Every tool here came from hours lost to the same steps. Now I am moving toward AI engineering: models through APIs, structured output, and measuring whether the result is right.</p>
-   <ol class="jobs rv" style="--k:5">{{EXPERIENCE}}</ol>
-   <dl class="facts rv" style="--k:6">{{FACTS}}</dl>
+  <div class="path__intro">
+   <p class="kicker mono rv" style="--k:0"><b>04</b><span data-decode>Path</span></p>
+   <h2 class="ch__title" id="path-title"><span class="line"><span class="rv" style="--k:1">From support</span></span><span class="line"><span class="rv dim" style="--k:2">to AI engineering.</span></span></h2>
+   <p class="statement rv" style="--k:3">Every tool on this site came from hours lost to the same steps at work. Now I am moving toward AI engineering: models through APIs, structured output, and measuring whether the result is right.</p>
+   <dl class="facts rv" style="--k:4">{{FACTS}}</dl>
   </div>
+  <ol class="path rv" style="--k:3">
+   <li class="path__item"><time class="mono">2022</time><div><h3>Insurance consultant</h3><p>Ingosstrakh. First job: issuing policies and finding clients.</p></div></li>
+   <li class="path__item"><time class="mono">2023</time><div><h3>Sales specialist</h3><p>Sovcombank. Phone sales, CRM, reports; mentored new hires.</p></div></li>
+   <li class="path__item"><time class="mono">2024</time><div><h3>Bachelor's degree, information systems</h3><p>KNRTU-KAI, Kazan. Then content moderation at KazanExpress.</p></div></li>
+   <li class="path__item"><time class="mono">Dec 2024</time><div><h3>Technical support &amp; implementation</h3><p>Giasoft. Clinic staff, logs, database issues, rollouts and training.</p></div></li>
+   <li class="path__item"><time class="mono">Jan 2025</time><div><h3>Head of Technical Support</h3><p>Giasoft. Lead the team; brought Claude and ChatGPT into the department; AI-assisted tools for print forms and JSON protocols.</p></div></li>
+   <li class="path__item"><time class="mono">2026</time><div><h3>JavaScript and full-stack courses</h3><p>Udemy: 31 hours of JavaScript in June, 62 hours of web development in November.</p></div></li>
+   <li class="path__item path__item--now"><time class="mono">Nov 2026</time><div><h3>Vacancy scout</h3><p>First project calling an LLM through an API with structured output. Next: measuring its accuracy.</p></div></li>
+  </ol>
  </div></div>
 </section>
 

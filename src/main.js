@@ -37,6 +37,7 @@ const hudLinks = $$('.hud a'), nowN = $('.now__n'), nowT = $('.now__t'), nowBar 
 const headerFor = { 1: 'work', 2: 'work', 3: 'work', 4: 'about', 5: 'skills', 6: 'learning', 7: 'contact' };
 const navLinks = $$('.bar__nav a');
 const state = window.scenes = { g: 0, idx: 0, local: 0, n: N, sub: -1 };
+const root = document.documentElement, loaded = () => root.classList.contains('is-loaded');
 const entered = new Set();
 let lastIdx = -1, ticking = false;
 
@@ -57,30 +58,35 @@ function update() {
       const fadeOut = i === N - 1 ? 1 : 1 - smooth((local - .82) / .14);
       o = Math.min(fadeIn, fadeOut);
     }
-    if (MOBILE.matches) { c.classList.toggle('is-on', i === idx); return; }
+    const ready = i > 0 || loaded();
+    if (MOBILE.matches) { c.classList.toggle('is-on', i === idx && ready); return; }
     panels[i].style.opacity = o.toFixed(3);
     panels[i].classList.toggle('is-live', o > .001);
-    c.classList.toggle('is-on', o > .3);
+    c.classList.toggle('is-on', o > .3 && ready);
   });
 
   // stages inside a chapter (the scout has six)
   const steps = +chapters[idx].dataset.steps || 0;
   state.sub = steps ? Math.floor(clamp((local - .2) / .6, 0, .9999) * steps) : -1;
-  if (steps) $$('.stages li', chapters[idx]).forEach((li, i) => {
-    li.classList.toggle('is-on', i <= state.sub);
-    li.classList.toggle('is-active', i === state.sub);
-  });
+  if (steps) {
+    $$('.stages li, .path__item', chapters[idx]).forEach((li, i) => {
+      li.classList.toggle('is-on', i <= state.sub);
+      li.classList.toggle('is-active', i === state.sub);
+    });
+    const path = $('.path', chapters[idx]);
+    if (path) path.style.setProperty('--p', ((state.sub + 1) / steps).toFixed(3));
+  }
 
   if (idx !== lastIdx) {
     lastIdx = idx;
     hudLinks.forEach((a, i) => i === idx ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
     navLinks.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + headerFor[idx])));
     if (nowN) { nowN.textContent = String(idx).padStart(2, '0'); nowT.textContent = hudLinks[idx]?.querySelector('em').textContent || ''; }
-    if (!entered.has(idx)) {
-      entered.add(idx);
-      $$('[data-decode]', chapters[idx]).forEach((n, k) => setTimeout(() => decode(n), 120 + k * 90));
-      chapters[idx].dispatchEvent(new CustomEvent('chapter:enter'));
-    }
+  }
+  if (!entered.has(idx) && (idx > 0 || loaded())) {
+    entered.add(idx);
+    $$('[data-decode]', chapters[idx]).forEach((n, k) => setTimeout(() => decode(n), 120 + k * 90));
+    chapters[idx].dispatchEvent(new CustomEvent('chapter:enter'));
   }
   if (nowBar) nowBar.style.setProperty('--p', (state.g / (N - 1)).toFixed(4));
 }
@@ -111,6 +117,78 @@ document.addEventListener('focusin', e => {
 });
 if (location.hash) { const i = chapters.findIndex(c => '#' + c.id === location.hash); if (i > 0) setTimeout(() => go(i), 60); }
 
+/* ---------- loader: count in, then lift the curtain ---------- */
+(function loader() {
+  const el = $('.loader');
+  const finish = () => {
+    if (loaded()) return;
+    root.classList.add('is-loaded');
+    document.dispatchEvent(new Event('site:loaded'));
+    setTimeout(() => root.classList.add('is-gone'), 1100);
+    request();
+  };
+  if (!el) { finish(); return; }
+  const count = $('.loader__count'), pct = $('.loader__pct'), bar = $('.loader__bar');
+  const t0 = performance.now(), MIN = RM.matches ? 0 : 1400;
+  let shown = 0, target = 0, done = 0;
+  const step = () => { done++; target = done / 2 * 100; };
+  document.fonts.ready.then(step);
+  if (document.readyState === 'complete') step(); else addEventListener('load', step, { once: true });
+  setTimeout(() => { target = 100; }, 6000);                       // never hold the page hostage
+  const tick = now => {
+    const k = MIN ? Math.min(1, (now - t0) / MIN) : 1;
+    shown = Math.max(shown, Math.min(target, (1 - Math.pow(1 - k, 3)) * 100));   // time-based, never goes back
+    const n = Math.round(shown);
+    count.textContent = String(n).padStart(3, '0'); pct.textContent = n + '%';
+    bar.style.setProperty('--p', (shown / 100).toFixed(3));
+    if (n >= 100) setTimeout(finish, RM.matches ? 0 : 180); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- background lattice: squares light up under the cursor; plus a coordinate readout ---------- */
+(function lattice() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const c = document.createElement('canvas'); c.className = 'lattice'; c.setAttribute('aria-hidden', 'true');
+  document.body.prepend(c);
+  const g = c.getContext('2d'), S = 44, coords = $('.coords'), cx = $('.coords__x'), cy = $('.coords__y');
+  let W = 0, H = 0, dpr = 1, cols = 0, heat = new Float32Array(0), raf = 0;
+  function draw() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(237,236,232,.03)'; g.lineWidth = 1; g.beginPath();
+    for (let x = 0; x <= W; x += S) { g.moveTo(x + .5, 0); g.lineTo(x + .5, H); }
+    for (let y = 0; y <= H; y += S) { g.moveTo(0, y + .5); g.lineTo(W, y + .5); }
+    g.stroke();
+    let any = false;
+    for (let i = 0; i < heat.length; i++) {
+      const h = heat[i]; if (h < .01) { heat[i] = 0; continue; }
+      any = true;
+      const x = (i % cols) * S, y = Math.floor(i / cols) * S;
+      g.fillStyle = `rgba(237,236,232,${(h * .055).toFixed(3)})`; g.fillRect(x + 1, y + 1, S - 1, S - 1);
+      g.strokeStyle = `rgba(237,236,232,${(h * .2).toFixed(3)})`; g.strokeRect(x + .5, y + .5, S, S);
+      heat[i] *= RM.matches ? 0 : .94;
+    }
+    return any;
+  }
+  const loop = () => { raf = draw() ? requestAnimationFrame(loop) : 0; };
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; cols = Math.ceil(W / S) + 1;
+    heat = new Float32Array(cols * (Math.ceil(H / S) + 1)); draw();
+  }
+  addEventListener('pointermove', e => {
+    const i = Math.floor(e.clientY / S) * cols + Math.floor(e.clientX / S);
+    if (i >= 0 && i < heat.length) heat[i] = 1;
+    coords.classList.add('is-on');
+    coords.style.transform = `translate(${e.clientX + 18}px,${e.clientY + 20}px)`;
+    cx.textContent = 'x ' + String(Math.round(e.clientX)).padStart(4, '0');
+    cy.textContent = 'y ' + String(Math.round(e.clientY + scrollY)).padStart(5, '0');
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+  root.addEventListener('pointerleave', () => coords.classList.remove('is-on'));
+  addEventListener('resize', size); size();
+})();
+
 /* ---------- header menu ---------- */
 const bar = $('.bar'), menu = $('.bar__menu');
 function closeMenu() { bar.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); menu.textContent = 'Menu'; }
@@ -121,48 +199,76 @@ menu.addEventListener('click', () => {
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
-/* ---------- Fig. 04: the portrait as a 1-bit halftone, developed when About opens ---------- */
+/* ---------- Fig. 00: the portrait as a print of light dots; the cursor reveals the photograph ---------- */
 (function portrait() {
   const c = $('#portrait'); if (!c) return;
   const g = c.getContext('2d'), im = new Image();
-  const INK = 0xff0e0e0e, PAPER = 0xffe8eced;
-  let cw, ch, dots = null, start = 0, done = false, wanted = false;
+  let W = 0, H = 0, dpr = 1, print = null, photo = null, mask = null, mg = null, tmp = null, tg = null;
+  let px = 0, py = 0, inside = false, life = 0, raf = 0, burnStart = 0;
   function build() {
-    if (!im.naturalWidth) return;
-    const r = c.getBoundingClientRect(); if (!r.width) return;
-    cw = Math.max(10, Math.round(r.width / 2)); ch = Math.round(cw * im.naturalHeight / im.naturalWidth);
-    c.width = cw; c.height = ch;
-    const o = document.createElement('canvas'); o.width = cw; o.height = ch;
-    const x = o.getContext('2d'); x.drawImage(im, 0, 0, cw, ch);
-    const d = x.getImageData(0, 0, cw, ch).data;
-    dots = new Uint8Array(cw * ch);
-    for (let i = 0, y = 0; y < ch; y++) for (let xx = 0; xx < cw; xx++, i++) {
-      const a = d[i * 4 + 3] / 255;
-      let l = (d[i * 4] * .2126 + d[i * 4 + 1] * .7152 + d[i * 4 + 2] * .0722) / 255;
-      l = Math.pow(Math.min(1, Math.max(0, (l - .04) * 1.3)), .72);
-      l = 1 - (1 - l) * a;
-      dots[i] = l < BAYER[(xx & 3) | ((y & 3) << 2)] ? 1 : 0;
+    const r = c.getBoundingClientRect(); if (!r.width || !im.naturalWidth) return;
+    dpr = Math.min(2, devicePixelRatio || 1); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
+    c.width = W; c.height = H;
+    const cell = r.width < 420 ? 2 : 3, cw = Math.max(10, Math.round(r.width / cell)), ch = Math.round(cw * im.naturalHeight / im.naturalWidth);
+    print = document.createElement('canvas'); print.width = cw; print.height = ch;
+    const pg = print.getContext('2d'); pg.drawImage(im, 0, 0, cw, ch);
+    const d = pg.getImageData(0, 0, cw, ch), u = new Uint32Array(d.data.buffer), q = d.data;
+    for (let y = 0, i = 0; y < ch; y++) for (let x = 0; x < cw; x++, i++) {
+      const a = q[i * 4 + 3] / 255;
+      let l = (q[i * 4] * .2126 + q[i * 4 + 1] * .7152 + q[i * 4 + 2] * .0722) / 255;
+      l = Math.pow(Math.min(1, Math.max(0, (l - .02) * 1.3)), .75) * a;
+      u[i] = l > BAYER[(x & 3) | ((y & 3) << 2)] ? 0xffe8eced : 0;
     }
+    pg.putImageData(d, 0, 0);
+    photo = document.createElement('canvas'); photo.width = W; photo.height = H;
+    const ph = photo.getContext('2d'); ph.drawImage(im, 0, 0, W, H);
+    const pd = ph.getImageData(0, 0, W, H), pq = pd.data;
+    for (let i = 0; i < pq.length; i += 4) { const l = Math.min(255, (pq[i] * .2126 + pq[i + 1] * .7152 + pq[i + 2] * .0722) * 1.1); pq[i] = pq[i + 1] = pq[i + 2] = l; }
+    ph.putImageData(pd, 0, 0);
+    mask = document.createElement('canvas'); mask.width = W; mask.height = H; mg = mask.getContext('2d');
+    tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tg = tmp.getContext('2d');
+    if (!loaded()) { mg.fillStyle = '#fff'; mg.fillRect(0, 0, W, H); }   // starts as a photograph, burns into the print
+    draw();
   }
-  function draw(p) {
-    if (!dots) return;
-    const img = g.createImageData(cw, ch), px = new Uint32Array(img.data.buffer), edge = Math.floor(p * ch);
-    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-      const i = y * cw + x;
-      px[i] = y === edge && p < 1 ? INK : (y < edge && dots[i]) ? INK : PAPER;
+  function draw() {
+    if (!print) return;
+    const now = performance.now();
+    if (burnStart) {                                                   // the photo burns away from the centre outward
+      const t = Math.min(1, (now - burnStart) / 1500), R = Math.hypot(W, H) * .62 * t;
+      mg.globalCompositeOperation = 'destination-out';
+      const gr = mg.createRadialGradient(W / 2, H * .42, Math.max(0, R - 120 * dpr), W / 2, H * .42, R + 1);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      mg.fillStyle = gr; mg.fillRect(0, 0, W, H);
+      if (t >= 1) { burnStart = 0; mg.clearRect(0, 0, W, H); }
+    } else {
+      mg.globalCompositeOperation = 'destination-out';                  // what was revealed slowly prints back
+      mg.fillStyle = 'rgba(0,0,0,.045)'; mg.fillRect(0, 0, W, H);
     }
-    g.putImageData(img, 0, 0);
+    mg.globalCompositeOperation = 'source-over';
+    if (inside) {
+      const rad = 120 * dpr, gr = mg.createRadialGradient(px, py, 0, px, py, rad);
+      gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      mg.fillStyle = gr; mg.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+    }
+    g.clearRect(0, 0, W, H);
+    g.imageSmoothingEnabled = false; g.drawImage(print, 0, 0, W, H);
+    tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.drawImage(photo, 0, 0);
+    tg.globalCompositeOperation = 'destination-in'; tg.drawImage(mask, 0, 0);
+    g.imageSmoothingEnabled = true; g.drawImage(tmp, 0, 0);
   }
-  function run() {
-    if (!dots || start) return;
-    if (RM.matches) { done = true; draw(1); return; }
-    const step = t => { if (!start) start = t; const p = Math.min(1, (t - start) / 1700); draw(1 - Math.pow(1 - p, 3)); if (p < 1) requestAnimationFrame(step); else done = true; };
-    requestAnimationFrame(step);
-  }
-  im.onload = () => { build(); draw(RM.matches ? 1 : 0); if (wanted) run(); };
+  const tick = () => { draw(); life--; raf = life > 0 || inside || burnStart ? requestAnimationFrame(tick) : 0; };
+  const wake = (frames = 90) => { life = Math.max(life, frames); if (!raf) raf = requestAnimationFrame(tick); };
+  c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(); px = (e.clientX - r.left) * dpr; py = (e.clientY - r.top) * dpr; inside = true; wake();
+  });
+  c.addEventListener('pointerleave', () => { inside = false; wake(); });
+  document.addEventListener('site:loaded', () => {
+    if (RM.matches) { if (mg) mg.clearRect(0, 0, W, H); draw(); return; }
+    burnStart = performance.now(); wake(120);
+  });
+  im.onload = build;
   im.src = c.dataset.src;
-  c.closest('.ch').addEventListener('chapter:enter', () => { wanted = true; run(); });
-  new ResizeObserver(() => { build(); draw(done ? 1 : start ? 1 : 0); }).observe(c);
+  new ResizeObserver(() => { build(); }).observe(c);
 })();
 
 /* ---------- project dialogs ---------- */

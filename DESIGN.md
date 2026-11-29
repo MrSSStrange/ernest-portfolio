@@ -89,7 +89,17 @@ Artifact: portfolio. Positioning: technical, honest. Adjectives: precise, honest
 - Reduced motion: no idle sway or smoothing; frames render only on scroll, resize and pointer input.
 - No WebGL: `.no-webgl` hides the stages and shows the layer list as a plain section.
 
+## Research behind this version
+
+GetLayers library (26 template descriptions read in full, 566 library entries counted, 8 recorded in frames: Artefakt, Soda, Prisma, Neural Monitor, Kimi, Relay and others). The recurring recipe: a loading ritual; one live hero object that answers the cursor; one continuous movement through the page; a person at the centre with a "now" card and numbers; history that draws itself (timelines, routes, charts); a background that reacts to the cursor. Techniques are transposed, nothing is copied.
+
+## Chapter map (v3)
+
+00 intro: loader counts 000→100, then the portrait prints itself — light Bayer dots on black; the cursor burns through to the grayscale photograph, which slowly prints back; "Now" card with three numbers. 01 scout: chrome sphere rises in and calms stage by stage. 02 price list / 03 documents: cubes form a table / a page; before→after bars draw themselves. 04 path: a timeline 2022 → Nov 2026 whose line fills as you scroll, beside a turning helix of cubes. 05 skills / 06 learning: a ring. 07 contact: a network. Background: a 44px lattice whose squares light under the cursor, plus an x/y readout.
+
 ## Changelog
+
+- 2026-11-29 — v3: loader, portrait print with cursor reveal, "Now" card, path timeline with helix, before/after bars, cursor lattice and coordinates.
 
 - 2026-11-29 — Whole site turned into one scene with eight fixed, cross-fading chapters; chrome sphere → cubes (table, page, ring) → network; project details and demos moved into dialogs; chapter HUD on the right.
 

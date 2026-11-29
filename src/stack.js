@@ -13,14 +13,14 @@ const R = 1.5, M = 120;
 
 /* per chapter: where the object sits (fraction of the viewport), camera distance, tilt and which form it takes */
 const K = [
-  { x: .22, y: .1, z: 20, rx: .0, ry: .0, sphere: 1, table: 0, page: 0, ring: 0, cloud: 0 },
-  { x: -.2, y: 0, z: 15.5, rx: .0, ry: .0, sphere: 1, table: 0, page: 0, ring: 0, cloud: 0 },
-  { x: .15, y: 0, z: 18.5, rx: -.32, ry: .42, sphere: 0, table: 1, page: 0, ring: 0, cloud: 0 },
-  { x: -.21, y: 0, z: 16, rx: -.18, ry: -.38, sphere: 0, table: 0, page: 1, ring: 0, cloud: 0 },
-  { x: -.3, y: -.02, z: 25, rx: 1.15, ry: .15, sphere: 0, table: 0, page: 0, ring: 1, cloud: 0 },
-  { x: .31, y: 0, z: 24, rx: .35, ry: .5, sphere: 0, table: 0, page: 0, ring: 1, cloud: 0 },
-  { x: 0, y: .02, z: 24, rx: .7, ry: 0, sphere: 0, table: 0, page: 0, ring: 1, cloud: 0 },
-  { x: 0, y: 0, z: 20, rx: .1, ry: 0, sphere: 0, table: 0, page: 0, ring: 0, cloud: 1 },
+  { x: .3, y: -.45, z: 20, rx: .0, ry: .0, sphere: 1, table: 0, page: 0, helix: 0, ring: 0, cloud: 0, vis: 0 },
+  { x: -.2, y: 0, z: 15.5, rx: .0, ry: .0, sphere: 1, table: 0, page: 0, helix: 0, ring: 0, cloud: 0, vis: 1 },
+  { x: .15, y: 0, z: 18.5, rx: -.32, ry: .42, sphere: 0, table: 1, page: 0, helix: 0, ring: 0, cloud: 0, vis: 1 },
+  { x: -.21, y: 0, z: 16, rx: -.18, ry: -.38, sphere: 0, table: 0, page: 1, helix: 0, ring: 0, cloud: 0, vis: 1 },
+  { x: .31, y: 0, z: 23, rx: .12, ry: 0, sphere: 0, table: 0, page: 0, helix: 1, ring: 0, cloud: 0, vis: 1 },
+  { x: .31, y: 0, z: 24, rx: .35, ry: .5, sphere: 0, table: 0, page: 0, helix: 0, ring: 1, cloud: 0, vis: 1 },
+  { x: 0, y: .02, z: 24, rx: .7, ry: 0, sphere: 0, table: 0, page: 0, helix: 0, ring: 1, cloud: 0, vis: 1 },
+  { x: 0, y: 0, z: 20, rx: .1, ry: 0, sphere: 0, table: 0, page: 0, helix: 0, ring: 0, cloud: 1, vis: 1 },
 ];
 const KEYS = Object.keys(K[0]);
 
@@ -106,7 +106,7 @@ vec3 shape(vec3 p){
   world.add(cubes);
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const layout = () => ({ p: new Float32Array(M * 3), s: new Float32Array(M * 3) });
-  const L = { sphere: layout(), table: layout(), page: layout(), ring: layout(), cloud: layout() };
+  const L = { sphere: layout(), table: layout(), page: layout(), helix: layout(), ring: layout(), cloud: layout() };
   const put = (o, i, x, y, z, sx, sy = sx, sz = sx) => { o.p.set([x, y, z], i * 3); o.s.set([sx, sy, sz], i * 3); };
 
   for (let i = 0; i < M; i++) {                         // tucked inside the sphere
@@ -132,6 +132,10 @@ vec3 shape(vec3 p){
     for (let r = 0; r < 3; r++) { for (let c = 0; c < 4; c++) for (let k = 0; k < 3 && i < M; k++) put(L.page, i++, -1.4 + (c * 3 + k) * .255, y, 0, .25, .22, .05); y -= .3; }
     y -= .12; row(12); row(8);
     for (; i < M; i++) put(L.page, i, 0, 0, 0, 0);
+  }
+  for (let i = 0; i < M; i++) {                         // the path: a spiral spine, year after year
+    const f = i / (M - 1), a = f * Math.PI * 2 * 3.4;
+    put(L.helix, i, Math.cos(a) * 1.05, 2.9 - f * 5.8, Math.sin(a) * 1.05, .1 + (i % 17 === 0 ? .12 : 0));
   }
   for (let i = 0; i < M; i++) {                         // a quiet ring
     const a = i / M * Math.PI * 2, r = 3.1 + (rnd() - .5) * .5;
@@ -184,7 +188,7 @@ vec3 shape(vec3 p){
       if (t <= 0) break;
       KEYS.forEach(k => { out[k] = lerp(out[k], K[b][k], t); });
     }
-    if (MOBILE.matches) { out.x = 0; out.y = .25; out.z *= 1.05; }
+    if (MOBILE.matches) { out.x = 0; out.y = out.vis < .5 ? -.6 : .25; out.z *= 1.05; }
     return out;
   }
 
@@ -204,9 +208,9 @@ vec3 shape(vec3 p){
     const vh = 2 * cur.z * Math.tan(T.MathUtils.degToRad(camera.fov / 2)), vw = vh * camera.aspect;
     const fit = MOBILE.matches ? .58 : Math.min(1, camera.aspect / 1.2);
     world.position.set(cur.x * vw, cur.y * vh, 0);
-    world.scale.setScalar(fit);
-    const spin = time * (.05 + cur.ring * .1 + cur.cloud * .04);
-    world.rotation.set(cur.rx + (cur.my - .5) * .35, cur.ry + (cur.mx - .5) * .6 + spin * (cur.ring + cur.cloud), 0, 'XYZ');
+    world.scale.setScalar(fit * Math.max(.0001, smooth(cur.vis)));
+    const spin = time * (.05 + cur.ring * .1 + cur.helix * .22 + cur.cloud * .04);
+    world.rotation.set(cur.rx + (cur.my - .5) * .35, cur.ry + (cur.mx - .5) * .6 + spin * (cur.ring + cur.cloud + cur.helix), 0, 'XYZ');
 
     // the sphere grows or shrinks with its weight
     sphere.scale.setScalar(Math.max(.0001, smooth(cur.sphere)));
@@ -215,7 +219,7 @@ vec3 shape(vec3 p){
     U.uCalm.value.lerp(calmDir, .15).normalize();
 
     // cubes: weighted mix of the layouts, spinning only when they are free
-    const w = { sphere: cur.sphere, table: cur.table, page: cur.page, ring: cur.ring, cloud: cur.cloud };
+    const w = { sphere: cur.sphere, table: cur.table, page: cur.page, helix: cur.helix, ring: cur.ring, cloud: cur.cloud };
     const sum = Object.values(w).reduce((a, b) => a + b, 0) || 1;
     const free = (w.ring + w.cloud) / sum, burst = cur.pulse * .6;
     cubes.visible = w.sphere / sum < .995;
